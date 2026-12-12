@@ -25,6 +25,13 @@ img{display:block}
 .cur small{color:var(--mute);font-size:13px}
 .logo small{display:block;font:600 11px "Source Sans 3",sans-serif;color:var(--mute);letter-spacing:.02em}
 .pick{position:relative}
+.st{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;vertical-align:-3px;margin-right:6px}
+.favb{border:1px solid var(--line);background:var(--bg2);color:var(--mute);border-radius:8px;width:36px;height:36px;display:grid;place-items:center;flex:none;padding:0}
+.favb .st{margin:0;width:18px;height:18px}.favb.on{color:var(--gold);border-color:var(--gold)}.favb.on .st{fill:currentColor}
+.favinfo{margin:8px 10px 10px;font-size:13px;line-height:1.45;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px}
+.favrow{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;gap:4px}
+.unfav{border:0;background:none;color:var(--gold);width:40px;height:40px;display:grid;place-items:center;padding:0}.unfav .st{margin:0;fill:currentColor;width:18px;height:18px}
+.lang{min-width:52px}
 .blk{font-size:12px;color:var(--mute);text-align:center;padding:4px;line-height:1.2}
 .slot:has(.blk){border-style:dashed;opacity:.7}
 .wsw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -123,6 +130,8 @@ main{overflow:auto}
   <div class="pick"><button class="pbtn" id="pb-preset" aria-expanded="false" aria-haspopup="true">Presets <span>▾</span></button><div class="menu" id="m-preset" role="menu"></div></div>
   <div class="pick"><button class="pbtn" id="pb-own" aria-expanded="false" aria-haspopup="true">Eigenbau <span>▾</span></button><div class="menu" id="m-own" role="menu"></div></div>
   <div class="pick"><button class="pbtn" id="pb-alt" aria-expanded="false" aria-haspopup="true">Alt <span>▾</span></button><div class="menu" id="m-alt" role="menu"></div></div>
+  <div class="pick"><button class="pbtn" id="pb-fav" aria-expanded="false" aria-haspopup="true"><svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>Favoriten <span>▾</span></button><div class="menu" id="m-fav" role="menu"></div></div>
+  <button class="pbtn lang" id="lang" title="Sprache / Language"></button>
 </header>
   <nav class="podium" id="podium" aria-label="Top 3 Builds"></nav>
   <nav class="tabs" role="tablist" id="tabs">
@@ -270,6 +279,7 @@ canvas{width:100%;height:100%;display:block}
   </main>
 </div>
 <script src="data.js"></script>
+<script src="i18n.js"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -277,13 +287,33 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let B=D.builds[0],view='over',st=0,sel=null,wset=1;
 try{const b=localStorage.getItem('pp-b');if(b)B=D.builds.find(x=>x.id===b)||B;view=localStorage.getItem('pp-v')||view;st=+(localStorage.getItem('pp-s')||0)}catch(e){}
 const save=()=>{try{localStorage.setItem('pp-b',B.id);localStorage.setItem('pp-v',view);localStorage.setItem('pp-s',st)}catch(e){}};
+const LANG=(()=>{try{return localStorage.getItem('pp-lang')||'de'}catch(e){return 'de'}})();
+const I18=window.I18N||{full:{},ph:[],word:{}};
+const LL='A-Za-zÄÖÜäöüß';
+const PHR=I18.ph.map(([a,b])=>{const e=a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return [a==='Stand'?new RegExp(`(?<![${LL}])Stand(?= \\d)`,'g'):new RegExp((/^[A-Za-zÄÖÜäöüß]/.test(a)?`(?<![${LL}])`:'')+e+(/[A-Za-zÄÖÜäöüß]$/.test(a)?`(?![${LL}])`:''),'g'),b]});
+const tr=s=>{if(LANG!=='en'||typeof s!=='string'||!s)return s;if(I18.full[s])return I18.full[s];const t=s.trim();if(I18.word[t])return s.replace(t,I18.word[t]);let o=s;for(const [r,b] of PHR)o=o.replace(r,b);return o};
+if(LANG==='en'){
+  const KEYS=new Set(['asc','pitch','tag','statnote','gearnote','src','focus','todo','why','label','text','tags','stages','lv','role','tip','rows','how','stats']);
+  const deep=(o,on)=>{if(Array.isArray(o)){for(let i=0;i<o.length;i++){if(typeof o[i]==='string'){if(on)o[i]=tr(o[i])}else deep(o[i],on)}}else if(o&&typeof o==='object'){for(const k of Object.keys(o)){if(k==='trees'||k==='gems'&&false)continue;const v=o[k],h=on||KEYS.has(k);if(typeof v==='string'){if(h&&k!=='n'&&k!=='i'&&k!=='base'&&k!=='img')o[k]=tr(v)}else deep(v,h)}}};
+  deep(D.builds,false);
+  const fix=n=>{if(n.nodeType===3){const v=n.nodeValue;if(v&&/[A-Za-zÄÖÜäöüß]/.test(v)){const t=tr(v);if(t!==v)n.nodeValue=t}}else if(n.nodeType===1&&!/^(SCRIPT|STYLE|CANVAS)$/.test(n.tagName)){if(n.title)n.title=tr(n.title);n.childNodes.forEach(fix)}};
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  fix(document.body);document.documentElement.lang='en';
+}
+{const lb=document.getElementById('lang');lb.textContent=LANG==='en'?'DE':'EN';lb.title=LANG==='en'?'Auf Deutsch umschalten':'Switch to English';lb.onclick=()=>{try{localStorage.setItem('pp-lang',LANG==='en'?'de':'en')}catch(e){}location.reload()}}
+let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem('pp-fav')||'[]'))}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('pp-fav',JSON.stringify([...FAV]))}catch(e){}};
+const STAR='<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+function favMenu(){const L=D.builds.filter(b=>FAV.has(b.id));document.getElementById('m-fav').innerHTML=`<p class="favinfo">Deine Favoriten werden nur in deinem Browser gespeichert. Sie bleiben hier, auch wenn ein Build aus den Top 10 fliegt. Spielst du einen Build nicht mehr, nimm den Stern wieder raus, dann bleibt die Liste übersichtlich. Soll ein rausgeflogener Favorit weiter aktualisiert werden? Sag Dean Bescheid.</p>`+(L.length?L.map(b=>`<div class="favrow">${menuHTML1(b)}<button class="unfav" data-u="${b.id}" title="Aus Favoriten entfernen" aria-label="Aus Favoriten entfernen">${STAR}</button></div>`).join(''):'<p class="mute" style="margin:6px 12px 12px;font-size:14px">Noch keine Favoriten. Klick oben beim Build auf den Stern.</p>')}
 const staged=()=>!!B.stages;
 const on=s=>!staged()||s<=st;
 
 const STAND=(()=>{try{if(D.iso){const t=new Date(D.iso);return t.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})+', '+t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr'}}catch(e){}return D.date+(D.time?', '+D.time+' Uhr':'')})();
 document.getElementById('verlab').textContent='Version '+D.version+' · '+STAND;
 const MC=['#e6c77e','#c9ced4','#cd8a52'];const rkTag=b=>b.rank?`<span class="rk" style="background:${b.rank<=3?MC[b.rank-1]:'#3b444f'};color:${b.rank<=3?'#140b04':'#e9e4d8'}">#${b.rank}</span>`:'';
-const menuHTML=kind=>D.builds.filter(b=>b.kind===kind).map(b=>`<button class="mi" role="menuitem" data-b="${b.id}"><img src="${esc(b.portrait)}" alt=""><span><b>${rkTag(b)}${esc(b.name)}</b><small>${esc(b.tag)}</small><em>${esc(b.cls.split(' · ').slice(-1)[0])}${b.kind==='alt'?' · rausgeflogen in '+esc(b.droppedVer)+' · jetzt Platz '+b.lastRank:''}${b.kind!=='alt'&&b.power?' · Lvl '+b.power.lvl+' · '+b.pop+' Spieler':''}${b.history&&b.history[0]?' · Stand '+esc(b.history[0].ver):''}</em></span></button>`).join('');
+const menuHTML=kind=>D.builds.filter(b=>b.kind===kind).map(b=>menuHTML1(b)).join('');
+const menuHTML1=b=>(`<button class="mi" role="menuitem" data-b="${b.id}"><img src="${esc(b.portrait)}" alt=""><span><b>${rkTag(b)}${esc(b.name)}</b><small>${esc(b.tag)}</small><em>${esc(b.cls.split(' · ').slice(-1)[0])}${b.kind==='alt'?' · rausgeflogen in '+esc(b.droppedVer)+' · jetzt Platz '+b.lastRank:''}${b.kind!=='alt'&&b.power?' · Lvl '+b.power.lvl+' · '+b.pop+' Spieler':''}${b.history&&b.history[0]?' · Stand '+esc(b.history[0].ver):''}</em></span></button>`);
+favMenu();
 document.getElementById('m-preset').innerHTML=menuHTML('preset');
 let podMode='power';
 const fmtK=v=>v==null?'–':(v>=1000?(v/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+'k':String(v));
@@ -296,17 +326,19 @@ podium();
 document.getElementById('podium').onclick=e=>{const x=e.target.closest('.pod');if(!x)return;B=D.builds.find(b=>b.id===x.dataset.b);sel=null;save();render();if(view==='tree')fit()};document.getElementById('m-own').innerHTML=menuHTML('own');
 document.getElementById('m-alt').innerHTML=menuHTML('alt')||'<p class="mute" style="margin:10px 12px;font-size:14px">Noch leer. Hier landen Builds, die bei einem Update aus den Top 10 fliegen. Sie werden dann nicht mehr aktualisiert, außer sie kommen wieder in die Top 10.</p>';
 const closeMenus=()=>{document.querySelectorAll('.menu').forEach(m=>m.classList.remove('on'));document.querySelectorAll('.pbtn').forEach(b=>b.setAttribute('aria-expanded','false'))};
-document.querySelectorAll('.pbtn').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const m=btn.nextElementSibling,open=!m.classList.contains('on');closeMenus();if(open){m.classList.add('on');btn.setAttribute('aria-expanded','true');(m.querySelector('.mi.on')||m.querySelector('.mi')).focus()}});
+document.querySelectorAll('.pick .pbtn').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const m=btn.nextElementSibling,open=!m.classList.contains('on');closeMenus();if(open){m.classList.add('on');btn.setAttribute('aria-expanded','true');(m.querySelector('.mi.on')||m.querySelector('.mi')).focus()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.pick'))closeMenus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+document.getElementById('cur').onclick=e=>{if(!e.target.closest('#favb'))return;FAV.has(B.id)?FAV.delete(B.id):FAV.add(B.id);saveFav();favMenu();render()};
+document.getElementById('m-fav').addEventListener('click',e=>{const u=e.target.closest('.unfav');if(!u)return;e.stopPropagation();FAV.delete(u.dataset.u);saveFav();favMenu();render()},true);
 document.querySelectorAll('.menu').forEach(m=>m.onclick=e=>{const x=e.target.closest('.mi');if(!x)return;B=D.builds.find(b=>b.id===x.dataset.b);sel=null;closeMenus();save();render();if(view==='tree')fit()});
 
 document.getElementById('tabs').onclick=e=>{const x=e.target.closest('.tab');if(x){view=x.dataset.v;save();render();if(view==='tree')initTree()}const a=e.target.closest('.act');if(a){st=+a.dataset.s;save();render();if(view==='tree')fit()}};
 
 function render(){
-  document.getElementById('cur').innerHTML=`<img src="${esc(B.portrait)}" alt=""><div><b>${esc(B.name)}</b><small>${B.kind==='own'?'Eigenbau · ':B.kind==='alt'?'Alt (Stand '+esc(B.droppedVer)+') · ':(B.rank?'Platz '+B.rank+' Stärke · ':'Preset · ')}${esc(B.cls)}</small></div>`;
+  document.getElementById('cur').innerHTML=`<img src="${esc(B.portrait)}" alt=""><button class="favb${FAV.has(B.id)?' on':''}" id="favb" aria-pressed="${FAV.has(B.id)}" title="${FAV.has(B.id)?'Aus Favoriten entfernen':'Zu Favoriten'}">${STAR}</button><div><b>${esc(B.name)}</b><small>${B.kind==='own'?'Eigenbau · ':B.kind==='alt'?'Alt (Stand '+esc(B.droppedVer)+') · ':(B.rank?'Platz '+B.rank+' Stärke · ':'Preset · ')}${esc(B.cls)}</small></div>`;
   document.querySelectorAll('.mi,.pod').forEach(m=>m.classList.toggle('on',m.dataset.b===B.id));podium();
-  document.getElementById('pb-preset').style.borderColor=B.kind==='preset'?'var(--gold)':'';document.getElementById('pb-own').style.borderColor=B.kind==='own'?'var(--gold)':'';document.getElementById('pb-alt').style.borderColor=B.kind==='alt'?'var(--gold)':'';
+  document.getElementById('pb-preset').style.borderColor=B.kind==='preset'?'var(--gold)':'';document.getElementById('pb-own').style.borderColor=B.kind==='own'?'var(--gold)':'';document.getElementById('pb-alt').style.borderColor=B.kind==='alt'?'var(--gold)':'';document.getElementById('pb-fav').style.borderColor=FAV.has(B.id)?'var(--gold)':'';
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===view));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
   document.getElementById('acts').innerHTML=staged()?B.stages.map((s,i)=>`<button class="act" data-s="${i}" aria-pressed="${i===st}">${esc(s)}</button>`).join(''):'';
