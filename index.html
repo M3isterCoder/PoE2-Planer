@@ -283,8 +283,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1797183960"></script>
-<script src="i18n.js?v=1797183960"></script>
+<script src="data.js?v=1797290900"></script>
+<script src="i18n.js?v=1797290900"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -360,13 +360,13 @@ function over(){
   g('o-how').innerHTML=B.how.map(h=>`<div><b>${esc(h[0])}</b>${esc(h[1])}</div>`).join('');
   g('o-combo').style.display=B.combo?'':'none';if(B.combo)g('o-combo').innerHTML=`<div class="lab">Combo: in dieser Reihenfolge spielen</div><ol class="cmb">${B.combo.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`;
   const PB=D.builds.filter(b=>b.power&&b.kind!=='alt'),mx=k=>Math.max(...PB.map(b=>b.power[k]||0));
-  if(B.power){const P=B.power;const rows=[['Tempo (Clear-Speed)',P.lvl,mx('lvl'),'Level '+P.lvl,'Median-Level der Top 25 seit Release. Wer schneller cleart, levelt schneller.'],['Schaden',P.dps,mx('dps'),P.dps?fmtK(P.dps)+' DPS (Top: '+fmtK(P.top)+')':'noch kein Wert','DPS laut poe.ninja. Traps, Nahkampf und Gift kann poe.ninja in 1.0 noch nicht berechnen.'],['Überleben',P.ehp,mx('ehp'),fmtK(P.ehp)+' EHP','Wie viel Schaden man aushält (Median der Top 25).'],['Beliebtheit',P.n,mx('n'),P.n+' Spieler','So viele der Top-Spieler auf poe.ninja spielen den Build.']];
+  if(B.power){const P=B.power;const rows=[['Tempo (Clear-Speed)',P.lvl,mx('lvl'),'Level '+P.lvl,'Median-Level der Top 25 seit Release. Wer schneller cleart, levelt schneller.'],['Schaden',P.dps,mx('dps'),P.dps?fmtK(P.dps)+' DPS (Top: '+fmtK(P.top)+')':'noch kein Wert','DPS laut poe.ninja (Median der Top 25).'],['Überleben',P.ehp,mx('ehp'),fmtK(P.ehp)+' EHP','Wie viel Schaden man aushält (Median der Top 25).'],['Beliebtheit',P.n,mx('n'),P.n+' Spieler','So viele der Top-Spieler auf poe.ninja spielen den Build.']];
     g('o-pow').style.display='';g('o-pow').innerHTML=`<div class="lab">Wie stark ist der Build? <span class="mute" style="font-family:inherit;font-weight:400">${B.kind==='alt'?'Werte von Update '+esc(B.droppedVer)+' · jetzt Platz '+B.lastRank+' (nicht mehr in den Top 10)':'Platz '+B.rank+' von '+PB.length+' bei der Stärke · Platz '+B.prank+' bei der Beliebtheit'}</span></div><div class="meters">${rows.map(r=>`<div class="mt"><span>${esc(r[0])}</span><div class="bar"><i style="width:${r[1]?Math.max(6,Math.round(100*r[1]/r[2])):0}%"></i></div><b>${esc(r[3])}</b><small>${esc(r[4])}</small></div>`).join('')}</div>`}
   else{g('o-pow').style.display='';g('o-pow').innerHTML='<div class="lab">Wie stark ist der Build?</div><p class="mute" style="margin:0">Eigenbau, dafür gibt es noch keine Spielerdaten. Theoretisch auf Höhe des Frost Tacticians oder etwas darüber, weil Freeze länger hält und die Bolzen weiter springen.</p>'}
   if(staged()){const P=B.phases[st];const pts=Object.values(B.tree.alloc).filter(s=>s<=st).length-1;
     g('o-pitch').innerHTML=`<b style="color:var(--ice)">${esc(B.stages[st])} · ${esc(P.lv)}</b><br>${esc(P.focus)}`;
     g('o-stats').innerHTML=[...P.stats,['Passive-Punkte',String(pts)]].map(s=>`<div><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`).join('')+`<div style="grid-column:1/-1"><span>Aktive Skills</span><div class="gems">${B.skills.filter(x=>x.from<=st&&(x.to===undefined||st<=x.to)).map(x=>`<img src="${esc(x.gems[0].i)}" title="${esc(x.gems[0].n)}" alt="${esc(x.gems[0].n)}">`).join('')}</div></div>`;
-    g('o-snote').textContent=st===6?'So stehen die Top-Spieler auf Level 75–76 da. Die Resis haben viele noch nicht gecappt, du solltest sie auf 75 % bringen.':'Ziel-Werte für das Ende dieses Abschnitts.';
+    g('o-snote').textContent=st===6?'Ziel-Werte für die ersten Maps. Bring deine Resis spätestens jetzt auf 75 %.':'Ziel-Werte für das Ende dieses Abschnitts.';
     g('o-rlab').textContent='Jetzt wichtig';
     g('o-right').innerHTML=`<ul class="todo">${P.todo.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="lab" style="margin-top:14px">Empfohlene Ausrüstung</div><div class="strip">${P.gear.filter(x=>!x.blocked&&!['weapon2','offhand2','swap1'].includes(x.slot)).map(x=>`<button class="mini" data-goto="${x.slot}" title="${esc(x.label+': '+x.base)}"><img src="${esc(x.img)}" alt="${esc(x.base)}"><small>${esc(x.label)}</small></button>`).join('')}</div>`}
   else{g('o-pitch').textContent=B.pitch;
@@ -425,12 +425,12 @@ function skills(){
   const gs=B.skills.filter(g=>g.from<=st&&(g.to===undefined||st<=g.to));
   const soon=B.skills.filter(g=>g.from>st);const gone=B.skills.filter(g=>g.alt&&g.to===st-1);
   const card=g=>{const m=g.gems[0],now=vis(g,st),before=new Set(vis(g,st-1).map(x=>x.n)),nw=g.from===st&&st>0;
-    const lv=st<7?(m.t?'ab Gem-Lvl '+m.t:''):(m.lvl?'Gem-Lvl '+m.lvl:'');const more=g.gems.length-1-now.length;
+    const lv=(st<7?(m.req?'ab Level '+m.req:(m.t?'ab Gem-Lvl '+m.t:'')):(m.lvl?'Gem-Lvl '+m.lvl:''))+(g.sp?(st<7||m.lvl?' · ':'')+g.sp+' Spirit':'');const more=g.gems.length-1-now.length;
     return `<div class="sg${nw?' new':''}">${nw?'<span class="nb">Neu</span>':''}<div class="main"><img src="${esc(m.i)}" alt=""><div><b>${esc(m.n)}</b><small>${esc(g.role)}${lv?` · ${lv}`:''}</small></div></div>
-    <div class="sups">${now.map(s=>`<span class="sup${!nw&&st>0&&!before.has(s.n)?' fresh':''}"><img src="${esc(s.i)}" alt="">${esc(s.n)}${!nw&&st>0&&!before.has(s.n)?' <i>neu</i>':''}</span>`).join('')}${g.alt?`<span class="slots">Übergang bis ${esc(B.stages[g.to+1])}, dann kommt ${esc(g.repl)}</span>`:''}<span class="slots">${now.length}/${CAP[st]} Supports${more>0?` · ${more} kommen später`:''}</span></div>${m.tip?`<div class="tip">${esc(m.tip)}</div>`:''}</div>`};
-  document.getElementById('sk').innerHTML=`<p class="mute" style="margin:0 0 4px">Nur Gems, die du in <b>${esc(B.stages[st])}</b> wirklich haben kannst (nach Gem-Stufe). Support-Plätze wachsen mit Jeweller's Orbs: ${CAP[st]} pro Skill. <span class="nbi">Neu</span> = kommt in diesem Abschnitt dazu.</p>`
+    <div class="sups">${now.map(s=>`<span class="sup${!nw&&st>0&&!before.has(s.n)?' fresh':''}"><img src="${esc(s.i)}" alt="">${esc(s.n)}${!nw&&st>0&&!before.has(s.n)?' <i>neu</i>':''}</span>`).join('')}${g.alt?`<span class="slots">${g.til?`Übergang bis Level ${g.til}, dann kommt ${esc(g.repl)}`:`Übergang bis ${esc(B.stages[g.to+1])}, dann kommt ${esc(g.repl)}`}</span>`:''}<span class="slots">${now.length}/${CAP[st]} Supports${more>0?` · ${more} kommen später`:''}</span></div>${m.tip?`<div class="tip">${esc(m.tip)}</div>`:''}</div>`};
+  document.getElementById('sk').innerHTML=`<p class="mute" style="margin:0 0 4px">Nur Gems, die du in <b>${esc(B.stages[st])}</b> wirklich haben kannst (nach Gem-Stufe). Support-Plätze wachsen mit Jeweller's Orbs: ${CAP[st]} pro Skill. <span class="nbi">Neu</span> = kommt in diesem Abschnitt dazu.</p>${B.spirit?`<p class="mute" style="margin:0 0 4px"><b>Spirit:</b> ${B.spirit[st][0]}${B.spirit[st][1]?' / '+B.spirit[st][1]:''} belegt. Spirit-Skills (Herald, Auren …) kommen erst rein, wenn genug Spirit da ist (Kampagne: 30 in Akt 1, +30 in Akt 3, +40 in Akt 5, dazu Gear).</p>`:''}`
     +gone.map(g=>`<div class="sg gone"><span class="nb wg">Weg</span><div class="main"><img src="${esc(g.gems[0].i)}" alt=""><div><b>${esc(g.gems[0].n)}</b><small>Übergang</small></div></div><div class="sups"><span class="slots">Rausnehmen, ab jetzt ${esc(g.repl)} nutzen.</span></div></div>`).join('')+gs.map(card).join('')
-    +(soon.length?`<div class="soon"><b>Kommt später</b>${soon.map(g=>`<span><img src="${esc(g.gems[0].i)}" alt="">${esc(g.gems[0].n)} <em>${esc(B.stages[g.from])}</em></span>`).join('')}</div>`:'');
+    +(soon.length?`<div class="soon"><b>Kommt später</b>${soon.map(g=>`<span><img src="${esc(g.gems[0].i)}" alt="">${esc(g.gems[0].n)} <em>${esc(B.stages[g.from])}${g.spw?' · '+g.sp+' Spirit':''}</em></span>`).join('')}</div>`:'');
 }
 function asc(){
   const A=B.asc,N=A.nodes;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const n of N){a=Math.min(a,n[0]);b=Math.min(b,n[1]);c=Math.max(c,n[0]);d=Math.max(d,n[1])}
