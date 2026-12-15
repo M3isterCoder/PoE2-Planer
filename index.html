@@ -283,8 +283,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1797356288"></script>
-<script src="i18n.js?v=1797356288"></script>
+<script src="data.js?v=1797356922"></script>
+<script src="i18n.js?v=1797356922"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -316,12 +316,12 @@ const on=s=>!staged()||s<=st;
 const STAND=(()=>{try{if(D.iso){const t=new Date(D.iso);return t.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})+', '+t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr'}}catch(e){}return D.date+(D.time?', '+D.time+' Uhr':'')})();
 document.getElementById('verlab').textContent='Version '+D.version+' · '+STAND;
 const MC=['#e6c77e','#c9ced4','#cd8a52'];const rkTag=b=>b.rank?`<span class="rk" style="background:${b.rank<=3?MC[b.rank-1]:'#3b444f'};color:${b.rank<=3?'#140b04':'#e9e4d8'}">#${b.rank}</span>`:'';
+const fmtK=v=>v==null?'–':(v>=1000?(v/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+'k':String(v));
 const menuHTML=kind=>D.builds.filter(b=>b.kind===kind).map(b=>menuHTML1(b)).join('');
-const menuHTML1=b=>(`<button class="mi" role="menuitem" data-b="${b.id}"><img src="${esc(b.portrait)}" alt=""><span><b>${rkTag(b)}${esc(b.name)}</b><small>${esc(b.tag)}</small><em>${esc(b.cls.split(' · ').slice(-1)[0])}${b.kind==='alt'?' · rausgeflogen in '+esc(b.droppedVer)+' · jetzt Platz '+b.lastRank:''}${b.kind!=='alt'&&b.power?' · Lvl '+b.power.lvl+' · '+b.pop+' Spieler':''}${b.history&&b.history[0]?' · Stand '+esc(b.history[0].ver):''}</em></span></button>`);
+const menuHTML1=b=>(`<button class="mi" role="menuitem" data-b="${b.id}"><img src="${esc(b.portrait)}" alt=""><span><b>${rkTag(b)}${esc(b.name)}</b><small>${esc(b.tag)}</small><em>${esc(b.cls.split(' · ').slice(-1)[0])}${b.kind==='alt'?' · rausgeflogen in '+esc(b.droppedVer)+' · jetzt Platz '+b.lastRank:''}${b.power&&b.power.dps?' · '+fmtK(b.power.dps)+' DPS':''}${b.kind!=='alt'&&b.power?' · Lvl '+b.power.lvl+' · '+b.pop+' Spieler':''}${b.kind==='alt'&&b.history&&b.history[0]?' · Stand '+esc(b.history[0].ver):''}</em></span></button>`);
 favMenu();
 document.getElementById('m-preset').innerHTML=menuHTML('preset');
 let podMode='power';
-const fmtK=v=>v==null?'–':(v>=1000?(v/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+'k':String(v));
 function podium(){
   const L=D.builds.filter(b=>b.rank&&b.rank<=3).sort((a,b)=>a.rank-b.rank);
   document.getElementById('podium').innerHTML=`<span class="pl">Top 3</span>`+L.map(b=>`<button class="pod" data-b="${b.id}"><span class="md" style="background:${MC[b.rank-1]}">${b.rank}</span><img src="${esc(b.portrait)}" alt=""><span><b>${esc(b.name)}</b><small>${b.power.dps?fmtK(b.power.dps)+' DPS':'DPS –'} · ${b.pop} Spieler</small></span></button>`).join('')+`<span class="why">Stand ${esc(STAND)} · Daten veraltet? Schreib Dean</span>`;
@@ -341,7 +341,7 @@ document.querySelectorAll('.menu').forEach(m=>m.onclick=e=>{const x=e.target.clo
 document.getElementById('tabs').onclick=e=>{const x=e.target.closest('.tab');if(x){view=x.dataset.v;save();render();if(view==='tree')initTree()}const a=e.target.closest('.act');if(a){st=+a.dataset.s;save();render();if(view==='tree')fit()}};
 
 function render(){
-  document.getElementById('cur').innerHTML=`<img src="${esc(B.portrait)}" alt=""><button class="favb${FAV.has(B.id)?' on':''}" id="favb" aria-pressed="${FAV.has(B.id)}" title="${FAV.has(B.id)?'Aus Favoriten entfernen':'Zu Favoriten'}">${STAR}</button><div><b>${esc(B.name)}</b><small>${B.kind==='own'?'Eigenbau · ':B.kind==='alt'?'Alt (Stand '+esc(B.droppedVer)+') · ':(B.rank?'Platz '+B.rank+' Stärke · ':'Preset · ')}${esc(B.cls)}</small></div>`;
+  document.getElementById('cur').innerHTML=`<img src="${esc(B.portrait)}" alt=""><button class="favb${FAV.has(B.id)?' on':''}" id="favb" aria-pressed="${FAV.has(B.id)}" title="${FAV.has(B.id)?'Aus Favoriten entfernen':'Zu Favoriten'}">${STAR}</button><div><b>${esc(B.name)}</b><small>${B.power&&B.power.dps?fmtK(B.power.dps)+' DPS · ':''}${B.kind==='own'?'Eigenbau · ':B.kind==='alt'?'Alt (Stand '+esc(B.droppedVer)+') · ':(B.rank?'Platz '+B.rank+' Stärke · ':'Preset · ')}${esc(B.cls)}</small></div>`;
   document.querySelectorAll('.mi,.pod').forEach(m=>m.classList.toggle('on',m.dataset.b===B.id));podium();
   document.getElementById('pb-preset').style.borderColor=B.kind==='preset'?'var(--gold)':'';document.getElementById('pb-own').style.borderColor=B.kind==='own'?'var(--gold)':'';document.getElementById('pb-alt').style.borderColor=B.kind==='alt'?'var(--gold)':'';document.getElementById('pb-fav').style.borderColor=FAV.has(B.id)?'var(--gold)':'';
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===view));
@@ -359,9 +359,9 @@ function over(){
   g('o-img').src=B.portrait;g('o-name').textContent=B.name;g('o-cls').textContent=B.cls+' · '+B.ver;g('o-src').textContent=B.src;
   g('o-how').innerHTML=B.how.map(h=>`<div><b>${esc(h[0])}</b>${esc(h[1])}</div>`).join('');
   g('o-combo').style.display=B.combo?'':'none';if(B.combo)g('o-combo').innerHTML=`<div class="lab">Combo: in dieser Reihenfolge spielen</div><ol class="cmb">${B.combo.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`;
-  const PB=D.builds.filter(b=>b.power&&b.kind!=='alt'),mx=k=>Math.max(...PB.map(b=>b.power[k]||0));
+  const PB=D.builds.filter(b=>b.power&&b.kind==='preset'),mx=k=>Math.max(...PB.map(b=>b.power[k]||0));
   if(B.power){const P=B.power;const rows=[['Tempo (Clear-Speed)',P.lvl,mx('lvl'),'Level '+P.lvl,'Median-Level der Top 25 seit Release. Wer schneller cleart, levelt schneller.'],['Schaden',P.dps,mx('dps'),P.dps?fmtK(P.dps)+' DPS (Top: '+fmtK(P.top)+')':'noch kein Wert','Stärkster Skill laut poe.ninja (Median der Top 5).'],['Überleben',P.ehp,mx('ehp'),fmtK(P.ehp)+' EHP','Wie viel Schaden man aushält (Median der Top 25).'],['Beliebtheit',P.n,mx('n'),P.n+' Spieler','So viele der Top-Spieler auf poe.ninja spielen den Build.']];
-    g('o-pow').style.display='';g('o-pow').innerHTML=`<div class="lab">Wie stark ist der Build? <span class="mute" style="font-family:inherit;font-weight:400">${B.kind==='alt'?'Werte von Update '+esc(B.droppedVer)+' · jetzt Platz '+B.lastRank+' (nicht mehr in den Top 10)':'Platz '+B.rank+' von '+PB.length+' bei der Stärke · Platz '+B.prank+' bei der Beliebtheit'}</span></div><div class="meters">${rows.map(r=>`<div class="mt"><span>${esc(r[0])}</span><div class="bar"><i style="width:${r[1]?Math.max(6,Math.round(100*r[1]/r[2])):0}%"></i></div><b>${esc(r[3])}</b><small>${esc(r[4])}</small></div>`).join('')}</div><p class="mute" style="margin:10px 0 0;font-size:12.5px">Die Stärke setzt sich zusammen aus 40 % Level, 40 % Schaden und 20 % Überleben.</p>`}
+    g('o-pow').style.display='';g('o-pow').innerHTML=`<div class="lab">Wie stark ist der Build? <span class="mute" style="font-family:inherit;font-weight:400">${B.kind==='alt'?'Werte von Update '+esc(B.droppedVer)+' · jetzt Platz '+B.lastRank+' (nicht mehr in den Top 10)':B.kind==='own'?'Zum Vergleich: wäre Platz '+B.cmp[0]+' von '+B.cmp[1]+' bei der Stärke':'Platz '+B.rank+' von '+PB.length+' bei der Stärke · Platz '+B.prank+' bei der Beliebtheit'}</span></div><div class="meters">${rows.map(r=>`<div class="mt"><span>${esc(r[0])}</span><div class="bar"><i style="width:${r[1]?Math.min(100,Math.max(6,Math.round(100*r[1]/r[2]))):0}%"></i></div><b>${esc(r[3])}</b><small>${esc(r[4])}</small></div>`).join('')}</div><p class="mute" style="margin:10px 0 0;font-size:12.5px">Die Stärke setzt sich zusammen aus 40 % Level, 40 % Schaden und 20 % Überleben.</p>`}
   else{g('o-pow').style.display='';g('o-pow').innerHTML='<div class="lab">Wie stark ist der Build?</div><p class="mute" style="margin:0">Eigenbau, dafür gibt es noch keine Spielerdaten. Theoretisch auf Höhe des Frost Tacticians oder etwas darüber, weil Freeze länger hält und die Bolzen weiter springen.</p>'}
   if(staged()){const P=B.phases[st];const pts=Object.values(B.tree.alloc).filter(s=>s<=st).length-1;
     g('o-pitch').innerHTML=`<b style="color:var(--ice)">${esc(B.stages[st])} · ${esc(P.lv)}</b><br>${esc(P.focus)}`;
@@ -423,7 +423,7 @@ function skills(){
   const CAP=[2,3,3,4,4,4,5,5],GL=[4,7,9,11,13,14,17];
   const vis=(g,s)=>s<0?[]:g.gems.slice(1).filter(x=>x.s<=s).slice(0,CAP[s]);
   const gs=B.skills.filter(g=>g.from<=st&&(g.to===undefined||st<=g.to));
-  const soon=B.skills.filter(g=>g.from>st);const gone=B.skills.filter(g=>g.alt&&g.to===st-1);
+  const soon=B.skills.filter((g,i,a)=>g.from>st&&!gs.some(x=>x.gems[0].n===g.gems[0].n)&&a.findIndex(x=>x.from>st&&x.gems[0].n===g.gems[0].n)===i);const gone=B.skills.filter(g=>g.alt&&g.to===st-1);
   const card=g=>{const m=g.gems[0],now=vis(g,st),before=new Set(vis(g,st-1).map(x=>x.n)),nw=g.from===st&&st>0;
     const lv=(st<7?(m.req?'ab Level '+m.req:(m.t?'ab Gem-Lvl '+m.t:'')):(m.lvl?'Gem-Lvl '+m.lvl:''))+(g.sp?(st<7||m.lvl?' · ':'')+g.sp+' Spirit':'');const more=g.gems.length-1-now.length;
     return `<div class="sg${nw?' new':''}">${nw?'<span class="nb">Neu</span>':''}<div class="main"><img src="${esc(m.i)}" alt=""><div><b>${esc(m.n)}</b><small>${esc(g.role)}${lv?` · ${lv}`:''}</small></div></div>
