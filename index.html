@@ -283,8 +283,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1797355597"></script>
-<script src="i18n.js?v=1797355597"></script>
+<script src="data.js?v=1797356288"></script>
+<script src="i18n.js?v=1797356288"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -360,8 +360,8 @@ function over(){
   g('o-how').innerHTML=B.how.map(h=>`<div><b>${esc(h[0])}</b>${esc(h[1])}</div>`).join('');
   g('o-combo').style.display=B.combo?'':'none';if(B.combo)g('o-combo').innerHTML=`<div class="lab">Combo: in dieser Reihenfolge spielen</div><ol class="cmb">${B.combo.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`;
   const PB=D.builds.filter(b=>b.power&&b.kind!=='alt'),mx=k=>Math.max(...PB.map(b=>b.power[k]||0));
-  if(B.power){const P=B.power;const rows=[['Tempo (Clear-Speed)',P.lvl,mx('lvl'),'Level '+P.lvl,'Median-Level der Top 25 seit Release. Wer schneller cleart, levelt schneller.'],['Schaden',P.dps,mx('dps'),P.dps?fmtK(P.dps)+' DPS (Top: '+fmtK(P.top)+')':'noch kein Wert','DPS laut poe.ninja (Median der Top 25).'],['Überleben',P.ehp,mx('ehp'),fmtK(P.ehp)+' EHP','Wie viel Schaden man aushält (Median der Top 25).'],['Beliebtheit',P.n,mx('n'),P.n+' Spieler','So viele der Top-Spieler auf poe.ninja spielen den Build.']];
-    g('o-pow').style.display='';g('o-pow').innerHTML=`<div class="lab">Wie stark ist der Build? <span class="mute" style="font-family:inherit;font-weight:400">${B.kind==='alt'?'Werte von Update '+esc(B.droppedVer)+' · jetzt Platz '+B.lastRank+' (nicht mehr in den Top 10)':'Platz '+B.rank+' von '+PB.length+' bei der Stärke · Platz '+B.prank+' bei der Beliebtheit'}</span></div><div class="meters">${rows.map(r=>`<div class="mt"><span>${esc(r[0])}</span><div class="bar"><i style="width:${r[1]?Math.max(6,Math.round(100*r[1]/r[2])):0}%"></i></div><b>${esc(r[3])}</b><small>${esc(r[4])}</small></div>`).join('')}</div>`}
+  if(B.power){const P=B.power;const rows=[['Tempo (Clear-Speed)',P.lvl,mx('lvl'),'Level '+P.lvl,'Median-Level der Top 25 seit Release. Wer schneller cleart, levelt schneller.'],['Schaden',P.dps,mx('dps'),P.dps?fmtK(P.dps)+' DPS (Top: '+fmtK(P.top)+')':'noch kein Wert','Stärkster Skill laut poe.ninja (Median der Top 5).'],['Überleben',P.ehp,mx('ehp'),fmtK(P.ehp)+' EHP','Wie viel Schaden man aushält (Median der Top 25).'],['Beliebtheit',P.n,mx('n'),P.n+' Spieler','So viele der Top-Spieler auf poe.ninja spielen den Build.']];
+    g('o-pow').style.display='';g('o-pow').innerHTML=`<div class="lab">Wie stark ist der Build? <span class="mute" style="font-family:inherit;font-weight:400">${B.kind==='alt'?'Werte von Update '+esc(B.droppedVer)+' · jetzt Platz '+B.lastRank+' (nicht mehr in den Top 10)':'Platz '+B.rank+' von '+PB.length+' bei der Stärke · Platz '+B.prank+' bei der Beliebtheit'}</span></div><div class="meters">${rows.map(r=>`<div class="mt"><span>${esc(r[0])}</span><div class="bar"><i style="width:${r[1]?Math.max(6,Math.round(100*r[1]/r[2])):0}%"></i></div><b>${esc(r[3])}</b><small>${esc(r[4])}</small></div>`).join('')}</div><p class="mute" style="margin:10px 0 0;font-size:12.5px">Die Stärke setzt sich zusammen aus 40 % Level, 40 % Schaden und 20 % Überleben.</p>`}
   else{g('o-pow').style.display='';g('o-pow').innerHTML='<div class="lab">Wie stark ist der Build?</div><p class="mute" style="margin:0">Eigenbau, dafür gibt es noch keine Spielerdaten. Theoretisch auf Höhe des Frost Tacticians oder etwas darüber, weil Freeze länger hält und die Bolzen weiter springen.</p>'}
   if(staged()){const P=B.phases[st];const pts=Object.values(B.tree.alloc).filter(s=>s<=st).length-1;
     g('o-pitch').innerHTML=`<b style="color:var(--ice)">${esc(B.stages[st])} · ${esc(P.lv)}</b><br>${esc(P.focus)}`;
