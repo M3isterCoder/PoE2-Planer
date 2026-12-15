@@ -283,8 +283,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1797356922"></script>
-<script src="i18n.js?v=1797356922"></script>
+<script src="data.js?v=1797376387"></script>
+<script src="i18n.js?v=1797376387"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -360,10 +360,10 @@ function over(){
   g('o-how').innerHTML=B.how.map(h=>`<div><b>${esc(h[0])}</b>${esc(h[1])}</div>`).join('');
   g('o-combo').style.display=B.combo?'':'none';if(B.combo)g('o-combo').innerHTML=`<div class="lab">Combo: in dieser Reihenfolge spielen</div><ol class="cmb">${B.combo.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`;
   const PB=D.builds.filter(b=>b.power&&b.kind==='preset'),mx=k=>Math.max(...PB.map(b=>b.power[k]||0));
-  if(B.power){const P=B.power;const rows=[['Tempo (Clear-Speed)',P.lvl,mx('lvl'),'Level '+P.lvl,'Median-Level der Top 25 seit Release. Wer schneller cleart, levelt schneller.'],['Schaden',P.dps,mx('dps'),P.dps?fmtK(P.dps)+' DPS (Top: '+fmtK(P.top)+')':'noch kein Wert','Stärkster Skill laut poe.ninja (Median der Top 5).'],['Überleben',P.ehp,mx('ehp'),fmtK(P.ehp)+' EHP','Wie viel Schaden man aushält (Median der Top 25).'],['Beliebtheit',P.n,mx('n'),P.n+' Spieler','So viele der Top-Spieler auf poe.ninja spielen den Build.']];
+  if(B.power){const P=B.power;const rows=[['Tempo (Clear-Speed)',P.lvl,mx('lvl'),'Level '+P.lvl,'Median-Level der Top 25 seit Release. Wer schneller cleart, levelt schneller.'],['Schaden',P.dps,mx('dps'),P.dps?fmtK(P.dps)+' DPS (Top: '+fmtK(P.top)+')':'noch kein Wert','Stärkster Skill laut poe.ninja (Median der besten Spieler).'],['Überleben',P.ehp,mx('ehp'),fmtK(P.ehp)+' EHP','Wie viel Schaden man aushält (Median der Top 25).'],['Beliebtheit',P.n,mx('n'),P.n+' Spieler','So viele der Top-Spieler auf poe.ninja spielen den Build.']];
     g('o-pow').style.display='';g('o-pow').innerHTML=`<div class="lab">Wie stark ist der Build? <span class="mute" style="font-family:inherit;font-weight:400">${B.kind==='alt'?'Werte von Update '+esc(B.droppedVer)+' · jetzt Platz '+B.lastRank+' (nicht mehr in den Top 10)':B.kind==='own'?'Zum Vergleich: wäre Platz '+B.cmp[0]+' von '+B.cmp[1]+' bei der Stärke':'Platz '+B.rank+' von '+PB.length+' bei der Stärke · Platz '+B.prank+' bei der Beliebtheit'}</span></div><div class="meters">${rows.map(r=>`<div class="mt"><span>${esc(r[0])}</span><div class="bar"><i style="width:${r[1]?Math.min(100,Math.max(6,Math.round(100*r[1]/r[2]))):0}%"></i></div><b>${esc(r[3])}</b><small>${esc(r[4])}</small></div>`).join('')}</div><p class="mute" style="margin:10px 0 0;font-size:12.5px">Die Stärke setzt sich zusammen aus 40 % Level, 40 % Schaden und 20 % Überleben.</p>`}
   else{g('o-pow').style.display='';g('o-pow').innerHTML='<div class="lab">Wie stark ist der Build?</div><p class="mute" style="margin:0">Eigenbau, dafür gibt es noch keine Spielerdaten. Theoretisch auf Höhe des Frost Tacticians oder etwas darüber, weil Freeze länger hält und die Bolzen weiter springen.</p>'}
-  if(staged()){const P=B.phases[st];const pts=Object.values(B.tree.alloc).filter(s=>s<=st).length-1;
+  if(staged()){const P=B.phases[st];const pts=PTS(st);
     g('o-pitch').innerHTML=`<b style="color:var(--ice)">${esc(B.stages[st])} · ${esc(P.lv)}</b><br>${esc(P.focus)}`;
     g('o-stats').innerHTML=[...P.stats,['Passive-Punkte',String(pts)]].map(s=>`<div><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`).join('')+`<div style="grid-column:1/-1"><span>Aktive Skills</span><div class="gems">${B.skills.filter(x=>x.from<=st&&(x.to===undefined||st<=x.to)).map(x=>`<img src="${esc(x.gems[0].i)}" title="${esc(x.gems[0].n)}" alt="${esc(x.gems[0].n)}">`).join('')}</div></div>`;
     g('o-snote').textContent=st===6?'Ziel-Werte für die ersten Maps. Bring deine Resis spätestens jetzt auf 75 %.':'Ziel-Werte für das Ende dieses Abschnitts.';
@@ -426,7 +426,7 @@ function skills(){
   const soon=B.skills.filter((g,i,a)=>g.from>st&&!gs.some(x=>x.gems[0].n===g.gems[0].n)&&a.findIndex(x=>x.from>st&&x.gems[0].n===g.gems[0].n)===i);const gone=B.skills.filter(g=>g.alt&&g.to===st-1);
   const card=g=>{const m=g.gems[0],now=vis(g,st),before=new Set(vis(g,st-1).map(x=>x.n)),nw=g.from===st&&st>0;
     const lv=(st<7?(m.req?'ab Level '+m.req:(m.t?'ab Gem-Lvl '+m.t:'')):(m.lvl?'Gem-Lvl '+m.lvl:''))+(g.sp?(st<7||m.lvl?' · ':'')+g.sp+' Spirit':'');const more=g.gems.length-1-now.length;
-    return `<div class="sg${nw?' new':''}">${nw?'<span class="nb">Neu</span>':''}<div class="main"><img src="${esc(m.i)}" alt=""><div><b>${esc(m.n)}</b><small>${esc(g.role)}${lv?` · ${lv}`:''}</small></div></div>
+    return `<div class="sg${nw?' new':''}">${nw?'<span class="nb">Neu</span>':''}<div class="main"><img src="${esc(m.i)}" alt=""><div><b>${esc(m.n)}</b><small>${esc(g.role)}${lv?` · ${lv}`:''}${g.use?` · ${g.use} % der Spieler`:''}</small></div></div>
     <div class="sups">${now.map(s=>`<span class="sup${!nw&&st>0&&!before.has(s.n)?' fresh':''}"><img src="${esc(s.i)}" alt="">${esc(s.n)}${!nw&&st>0&&!before.has(s.n)?' <i>neu</i>':''}</span>`).join('')}${g.alt?`<span class="slots">${g.til?`Übergang bis Level ${g.til}, dann kommt ${esc(g.repl)}`:`Übergang bis ${esc(B.stages[g.to+1])}, dann kommt ${esc(g.repl)}`}</span>`:''}<span class="slots">${now.length}/${CAP[st]} Supports${more>0?` · ${more} kommen später`:''}</span></div>${m.tip?`<div class="tip">${esc(m.tip)}</div>`:''}</div>`};
   document.getElementById('sk').innerHTML=`<p class="mute" style="margin:0 0 4px">Nur Gems, die du in <b>${esc(B.stages[st])}</b> wirklich haben kannst (nach Gem-Stufe). Support-Plätze wachsen mit Jeweller's Orbs: ${CAP[st]} pro Skill. <span class="nbi">Neu</span> = kommt in diesem Abschnitt dazu.</p>${B.spirit?`<p class="mute" style="margin:0 0 4px"><b>Spirit:</b> ${B.spirit[st][0]}${B.spirit[st][1]?' / '+B.spirit[st][1]:''} belegt. Spirit-Skills (Herald, Auren …) kommen erst rein, wenn genug Spirit da ist (Kampagne: 30 in Akt 1, +30 in Akt 3, +40 in Akt 5, dazu Gear).</p>`:''}`
     +gone.map(g=>`<div class="sg gone"><span class="nb wg">Weg</span><div class="main"><img src="${esc(g.gems[0].i)}" alt=""><div><b>${esc(g.gems[0].n)}</b><small>Übergang</small></div></div><div class="sups"><span class="slots">Rausnehmen, ab jetzt ${esc(g.repl)} nutzen.</span></div></div>`).join('')+gs.map(card).join('')
@@ -451,6 +451,7 @@ function asc(){
 const IC=new Map();const ICON=u=>{if(!IC.has(u)){const im=new Image();im.onload=()=>draw();im.src=u;IC.set(u,im)}return IC.get(u)};
 let TR=false,cv,ctx,W=0,H=0,dpr=1,sc=.05,ox=0,oy=0,pick=-1,fitted=false;const R=[22,40,54,34,20,66];
 const TT=()=>D.trees[B.tree.treeKey];
+const WS=i=>(B.tree.ws||{})[i]||0;const PTS=s=>{let m=0,c=[0,0,0];for(const [i,x] of Object.entries(B.tree.alloc))if(x<=s){const w=WS(i);w?c[w]++:m++}return m-1+Math.max(c[1],c[2])};const NN=i=>(B.tree.attr&&B.tree.attr[i])||T.nodes[i][3];
 const AL=()=>new Map(Object.entries(B.tree.alloc).map(([k,v])=>[+k,v]));
 function col(s){if(s===undefined)return null;if(!staged())return['#c8a35a','#86d8ee','#d98a4f'][s];if(s===st)return'#86d8ee';if(s<st)return'#c8a35a';return'fut'}
 function initTree(){if(TR){resize();return}TR=true;cv=document.getElementById('cv');ctx=cv.getContext('2d');new ResizeObserver(resize).observe(document.getElementById('stage'));bind();resize();list()}
@@ -467,23 +468,24 @@ function draw(){
   const mr=1.5/sc;
   for(let i=0;i<N.length;i++){const n=N[i],c=col(al.get(i)),r=Math.max(R[n[2]],mr);ctx.beginPath();ctx.arc(n[0],n[1],r,0,7);
     if(c&&c!=='fut'){ctx.fillStyle=c;ctx.fill()}else{ctx.fillStyle=n[2]===1||n[2]===2?'#2a313b':'#1b2027';ctx.fill();if(c==='fut'){ctx.lineWidth=Math.max(5,1.4/sc);ctx.strokeStyle='#8c8577';ctx.stroke()}}
+    if(c&&WS(i)){ctx.lineWidth=Math.max(7,2/sc);ctx.strokeStyle=WS(i)===1?'#b58cff':'#ff9d5c';ctx.beginPath();ctx.arc(n[0],n[1],r+Math.max(6,2.5/sc),0,7);ctx.stroke();ctx.beginPath();ctx.arc(n[0],n[1],r,0,7)}
     if(n[2]===1||n[2]===2){ctx.lineWidth=Math.max(5,1/sc);ctx.strokeStyle=c&&c!=='fut'?'#fff':'#4a525d';ctx.stroke()}
     if(i===pick){ctx.lineWidth=3/sc;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(n[0],n[1],r+9/sc,0,7);ctx.stroke()}}
   ctx.restore();
   if(sc>.055){for(const k of B.tree.notables){if(!k[3])continue;const s=al.get(k[0]);if(staged()&&s>st)continue;const n=N[k[0]],x=n[0]*sc+ox,y=n[1]*sc+oy,r=Math.max(9,R[n[2]]*sc);if(x<-30||x>W+30||y<-30||y>H+30)continue;const im=ICON(k[3]);if(!im.complete||!im.naturalWidth)continue;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.lineWidth=2;ctx.strokeStyle=col(s)==='fut'?'#8c8577':col(s);ctx.stroke()}}
-  if(sc>.16){ctx.font='12px "Source Sans 3",sans-serif';ctx.textAlign='center';for(const [i,s] of al){const n=N[i];if(n[2]===1||n[2]===2||(staged()&&s>st))continue;const x=n[0]*sc+ox,y=n[1]*sc+oy;if(x<-40||x>W+40||y<-20||y>H+20)continue;const t=n[3];const w=ctx.measureText(t).width+8;ctx.fillStyle='rgba(8,9,11,.75)';ctx.fillRect(x-w/2,y+8,w,16);ctx.fillStyle='#bdb6a6';ctx.fillText(t,x,y+20)}}
+  if(sc>.16){ctx.font='12px "Source Sans 3",sans-serif';ctx.textAlign='center';for(const [i,s] of al){const n=N[i];if(n[2]===1||n[2]===2||(staged()&&s>st))continue;const x=n[0]*sc+ox,y=n[1]*sc+oy;if(x<-40||x>W+40||y<-20||y>H+20)continue;const t=NN(i);const w=ctx.measureText(t).width+8;ctx.fillStyle='rgba(8,9,11,.75)';ctx.fillRect(x-w/2,y+8,w,16);ctx.fillStyle='#bdb6a6';ctx.fillText(t,x,y+20)}}
   ctx.font='600 12.5px "Source Sans 3",sans-serif';ctx.textAlign='center';
   for(const k of B.tree.notables){const n=N[k[0]],x=n[0]*sc+ox,y=n[1]*sc+oy;if(x<-60||x>W+60||y<-20||y>H+20)continue;const later=staged()&&k[2]>st;if(later&&sc<.07)continue;
     const w=ctx.measureText(k[1]).width+10;ctx.fillStyle='rgba(8,9,11,.85)';const oy2=sc>.055?Math.max(9,R[n[2]]*sc)+4:12;ctx.fillRect(x-w/2,y+oy2,w,18);ctx.fillStyle=later?'#8c8577':(col(k[2])||'#fff');ctx.fillText(k[1],x,y+oy2+13)}
 }
 function list(){
   if(!TR)return;const al=AL();const cnt=[...al.values()].filter(s=>on(s)).length;
-  document.getElementById('t-h').textContent=staged()?`${cnt} Punkte bis ${B.stages[st]}`:`${al.size} Punkte`;
-  document.getElementById('t-sub').textContent=staged()?(B.id==='own'?'Echter 1.0-Tree. Gleicher Pfad wie der Frost Tactician (gleicher Startpunkt).':'Echter 1.0-Tree. Pfad aus den Trees der Top-Spieler dieses Builds.'):'Dein echter Tree aus 0.5. Gold ist immer aktiv, Blau und Orange gelten nur mit Waffen-Set 1 bzw. 2.';
-  document.getElementById('leg').innerHTML=staged()?'<span><i style="background:#c8a35a"></i>Schon geskillt</span><span><i style="background:#86d8ee"></i>Dieser Abschnitt</span><span><i style="border:2px solid #8c8577"></i>Später</span>':B.tree.sets.map((s,i)=>`<span><i style="background:${['#c8a35a','#86d8ee','#d98a4f'][i]}"></i>${esc(s)}</span>`).join('');
-  document.getElementById('nl').innerHTML=B.tree.notables.map((k,j)=>{const later=staged()&&k[2]>st,cu=staged()&&k[2]===st;return `<li><button data-j="${j}" class="${cu?'cur':''}${later?' later':''}"><img src="${esc(k[3])}" alt="" loading="lazy"><span><b>${esc(k[1])}</b>${k[4]?` <small>· ${k[4]}/5 Top</small>`:''}${k[6]?`<em>${esc(k[6])}</em>`:''}<i>${esc(k[5])}</i></span><small>${esc(staged()?B.stages[k[2]]:B.tree.sets[k[2]])}</small></button></li>`}).join('');
+  document.getElementById('t-h').textContent=staged()?`${PTS(st)} Punkte bis ${B.stages[st]}`:`${al.size} Punkte`;
+  document.getElementById('t-sub').textContent=staged()?((B.id==='own'?'Echter 1.0-Tree nach dem Guide.':'Echter 1.0-Tree eines Top-Spielers.')+(B.tree.nxt&&B.tree.nxt[st]&&B.tree.nxt[st][0]?` ${B.tree.nxt[st][0]} Punkte übrig. Nächstes Ziel: ${B.tree.nxt[st][1]}.`:'')+(st===7&&B.tree.anoint&&B.tree.anoint.length?` Extra über Amulett/Jewel: ${B.tree.anoint.join(', ')}.`:'')):'Dein echter Tree aus 0.5. Gold ist immer aktiv, Blau und Orange gelten nur mit Waffen-Set 1 bzw. 2.';
+  document.getElementById('leg').innerHTML=staged()?'<span><i style="background:#c8a35a"></i>Schon geskillt</span><span><i style="background:#86d8ee"></i>Dieser Abschnitt</span><span><i style="border:2px solid #8c8577"></i>Später</span>'+(Object.keys(B.tree.ws||{}).length?'<span><i style="border:2px solid #b58cff"></i>Nur Waffen-Set 1</span><span><i style="border:2px solid #ff9d5c"></i>Nur Waffen-Set 2</span>':''):B.tree.sets.map((s,i)=>`<span><i style="background:${['#c8a35a','#86d8ee','#d98a4f'][i]}"></i>${esc(s)}</span>`).join('');
+  document.getElementById('nl').innerHTML=B.tree.notables.map((k,j)=>{const later=staged()&&k[2]>st,cu=staged()&&k[2]===st;return `<li><button data-j="${j}" class="${cu?'cur':''}${later?' later':''}"><img src="${esc(k[3])}" alt="" loading="lazy"><span><b>${esc(k[1])}</b>${k[4]?` <small>· ${k[4]}/5 Top</small>`:''}${k[6]?`<em>${esc(k[6])}</em>`:''}<i>${esc(k[5])}</i></span><small>${esc(staged()?B.stages[k[2]]:B.tree.sets[k[2]])}${WS(k[0])?' · Waffen-Set '+WS(k[0]):''}</small></button></li>`}).join('');
 }
-function info(i){pick=i;const b=document.getElementById('ni');if(i<0){b.classList.remove('on');draw();return}const n=T.nodes[i];const k=B.tree.notables.find(x=>x[0]===i);document.getElementById('ni-n').innerHTML=(k&&k[3]?`<img src="${esc(k[3])}" alt="">`:'')+esc(n[3]||'Node');document.getElementById('ni-s').textContent=(k&&k[6]?k[6]+'\n\n':'')+(n[4]||'');b.classList.add('on');draw()}
+function info(i){pick=i;const b=document.getElementById('ni');if(i<0){b.classList.remove('on');draw();return}const n=T.nodes[i];const k=B.tree.notables.find(x=>x[0]===i);document.getElementById('ni-n').innerHTML=(k&&k[3]?`<img src="${esc(k[3])}" alt="">`:'')+esc(NN(i)||'Node')+(WS(i)?` <small style="color:var(--mute)">Nur Waffen-Set ${WS(i)}</small>`:'');document.getElementById('ni-s').textContent=(k&&k[6]?k[6]+'\n\n':'')+(n[4]||'');b.classList.add('on');draw()}
 function zoomAt(f,x,y){const ns=Math.min(.6,Math.max(.012,sc*f));ox=x-(x-ox)*ns/sc;oy=y-(y-oy)*ns/sc;sc=ns;draw()}
 function bind(){
   const e=document.getElementById('stage'),pt=new Map();let mv=0,pd=0;
