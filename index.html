@@ -184,7 +184,7 @@ main{overflow:auto}
 <style>
 .doll{display:grid;grid-template-columns:repeat(8,58px);grid-template-rows:repeat(8,58px);gap:6px;justify-content:center}
 .slot{background:radial-gradient(circle,#1d232b,#11151a);border:1px solid #333c48;border-radius:8px;display:grid;place-items:center;padding:4px;position:relative}
-.slot img{max-width:100%;max-height:100%;object-fit:contain}
+.slot.mid{width:calc(50% - 3px);justify-self:center}.slot img{max-width:100%;max-height:100%;object-fit:contain}
 .slot.r3{border-color:#7a4a25;box-shadow:inset 0 0 18px rgba(210,124,59,.25)}
 .slot.r2{border-color:#6e6631}
 .slot.sel{outline:2px solid var(--gold2)}
@@ -284,8 +284,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1797380032"></script>
-<script src="i18n.js?v=1797380032"></script>
+<script src="data.js?v=1797407943"></script>
+<script src="i18n.js?v=1797407943"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -369,14 +369,14 @@ function over(){
     g('o-stats').innerHTML=[...P.stats,['Passive-Punkte',String(pts)]].map(s=>`<div><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`).join('')+`<div style="grid-column:1/-1"><span>Aktive Skills</span><div class="gems">${B.skills.filter(x=>x.from<=st&&(x.to===undefined||st<=x.to)).map(x=>`<img src="${esc(x.gems[0].i)}" title="${esc(x.gems[0].n)}" alt="${esc(x.gems[0].n)}">`).join('')}</div></div>`;
     g('o-snote').textContent=st===6?'Ziel-Werte für die ersten Maps. Bring deine Resis spätestens jetzt auf 75 %.':'Ziel-Werte für das Ende dieses Abschnitts.';
     g('o-rlab').textContent='Jetzt wichtig';
-    g('o-right').innerHTML=`<ul class="todo">${P.todo.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="lab" style="margin-top:14px">Empfohlene Ausrüstung</div><div class="strip">${P.gear.filter(x=>!x.blocked&&!['weapon2','offhand2','swap1'].includes(x.slot)).map(x=>`<button class="mini" data-goto="${x.slot}" title="${esc(x.label+': '+x.base)}"><img src="${esc(x.img)}" alt="${esc(x.base)}"><small>${esc(x.label)}</small></button>`).join('')}</div>`}
+    g('o-right').innerHTML=`<ul class="todo">${P.todo.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="lab" style="margin-top:14px">Empfohlene Ausrüstung</div><div class="strip">${P.gear.filter(x=>!x.blocked&&!['weapon2','offhand2','swap1'].includes(x.slot)&&!/^(flask|charm)/.test(x.slot)).map(x=>`<button class="mini" data-goto="${x.slot}" title="${esc(x.label+': '+x.base)}"><img src="${esc(x.img)}" alt="${esc(x.base)}"><small>${esc(x.label)}</small></button>`).join('')}</div>`}
   else{g('o-pitch').textContent=B.pitch;
     g('o-stats').innerHTML=B.stats.map(s=>`<div><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`).join('');g('o-snote').textContent=B.statnote;
     g('o-rlab').textContent='Was sich in 1.0 für dich ändert';g('o-right').innerHTML=`<div class="chg">${B.changes.map(c=>`<div><b>${esc(c[0])}:</b> ${esc(c[1])}</div>`).join('')}</div>`}
 }
 document.getElementById('v-over').onclick=e=>{const b=e.target.closest('[data-goto]');if(!b)return;sel=b.dataset.goto;view='gear';save();render()};
 // paperdoll positions [col,row,w,h]
-const POS={weapon:[0,0,2,4],offhand:[6,0,2,4],weapon2:[0,0,2,4],offhand2:[6,0,2,4],swap1:[6,0,2,4],helm:[3,0,2,2],body:[3,2,2,3],gloves:[0,5,2,2],boots:[6,5,2,2],amulet:[5,1,1,1],ring1:[2,3,1,1],ring2:[5,3,1,1],belt:[3,5,2,1],swap2:[6,0,2,4]};
+const POS={weapon:[0,0,2,4],offhand:[6,0,2,4],weapon2:[0,0,2,4],offhand2:[6,0,2,4],swap1:[6,0,2,4],helm:[3,0,2,2],body:[3,2,2,3],gloves:[0,5,2,2],boots:[6,5,2,2],amulet:[5,1,1,1],ring1:[2,3,1,1],ring2:[5,3,1,1],belt:[3,5,2,1],swap2:[6,0,2,4],flaskl:[2,5,1,2],flaskm:[5,5,1,2],charm1:[2,7,1,1],charm2:[3,7,2,1],charm3:[5,7,1,1]};
 function gearList(){
   if(!staged())return B.gear.filter(g=>g[0]!=='swap2').map(g=>({slot:g[0],name:g[1],base:g[2],r:g[3],img:g[4],mods:g[5],src:g[7]}));
   const G=B.phases[st].gear,has2=G.some(x=>x.slot==='weapon2');
@@ -391,8 +391,8 @@ function tipHTML(it){
   if(it.x){const x=it.x;let o=`<header><b style="color:var(--rare)">${esc(x.label)}</b><span style="color:var(--ink)">${esc(x.base)}</span>${x.lvl?`<div class="req">Requires Level ${x.lvl}</div>`:''}</header>`;
     if(x.basestat)o+=`<div class="sec"><div class="base">${esc(x.basestat)}</div></div>`;
     if(x.why)o+=`<div class="sec de">${esc(x.why)}</div>`;
-    o+=`<div class="sec"><div class="lab">Darauf achten</div><ul>${x.look.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`;
-    if(x.ex)o+=`<div class="sec"><div class="lab">Beispiel vom besten Spieler</div><div class="exn">${esc(x.ex[0])} · ${esc(x.ex[1])}</div><ul>${x.ex[2].map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`;
+    if(x.look.length)o+=`<div class="sec"><div class="lab">Darauf achten</div><ul>${x.look.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`;
+    if(x.ex)o+=`<div class="sec"><div class="lab">${x.look.length?'Beispiel vom besten Spieler':'Dieses Unique'}</div><div class="exn">${esc(x.ex[0])} · ${esc(x.ex[1])}</div><ul>${x.ex[2].map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`;
     return o+srcHTML(it.src)}
   const col=it.r===3?'var(--uniq)':'var(--rare)';
   return `<header><b style="color:${col}">${esc(it.name)}</b><span style="color:${col}">${esc(it.base)}</span></header><div class="sec"><ul>${it.mods.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`+srcHTML(it.src);
@@ -402,7 +402,7 @@ function gear(){
   if(!sel||!its.find(g=>g.slot===sel)&&!(B.id==='lich'&&sel==='swap2'))sel=its[0].slot;
   const POS2=Object.assign({},POS,{ring1:[2,3,1,1],ring2:[5,3,1,1]});
   document.getElementById('doll').innerHTML=its.map(g=>{const p=POS2[g.slot];
-    return `<button class="slot r${g.r}${g.slot===sel?' sel':''}" data-s="${g.slot}" style="grid-column:${p[0]+1}/span ${p[2]};grid-row:${p[1]+1}/span ${p[3]}" title="${esc(g.base)}">${g.blocked?`<span class="blk">${esc(g.base)}</span>`:`<img src="${esc(g.img)}" alt="${esc(g.base)}" loading="lazy">`}${g.src?`<span class="stag" style="background:${TAGC[g.src.tags[0]]}">${esc(g.src.tags[0])}</span>`:''}</button>`}).join('');
+    return `<button class="slot r${g.r}${g.slot==='charm2'?' mid':''}${g.slot===sel?' sel':''}" data-s="${g.slot}" style="grid-column:${p[0]+1}/span ${p[2]};grid-row:${p[1]+1}/span ${p[3]}" title="${esc(g.base)}">${g.blocked?`<span class="blk">${esc(g.base)}</span>`:`<img src="${esc(g.img)}" alt="${esc(g.base)}" loading="lazy">`}${g.src?`<span class="stag" style="background:${TAGC[g.src.tags[0]]}">${esc(g.src.tags[0])}</span>`:''}</button>`}).join('');
   document.getElementById('wsw').innerHTML=staged()?`<div class="wsw"><span class="seg"><button data-w="1" aria-pressed="${wset===1}">Waffen-Set 1</button><button data-w="2" aria-pressed="${wset===2}">Waffen-Set 2</button></span><small>Im Spiel mit <kbd>X</kbd> wechseln. Links Waffe, rechts zweite Hand.</small></div>`:'';
   let it=its.find(g=>g.slot===sel);
   if(!it&&B.id==='lich'){const s=B.gear.find(g=>g[0]==='swap2');it={name:s[1],base:s[2],r:s[3],mods:s[5],src:s[7]}}
