@@ -284,8 +284,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1797493239"></script>
-<script src="i18n.js?v=1797493239"></script>
+<script src="data.js?v=1797494628"></script>
+<script src="i18n.js?v=1797494628"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -425,7 +425,7 @@ function skills(){
   const vis=(g,s)=>s<0?[]:g.gems.slice(1).filter(x=>x.s<=s).slice(0,CAP[s]);
   const gs=B.skills.filter(g=>g.from<=st&&(g.to===undefined||st<=g.to));
   const soon=B.skills.filter((g,i,a)=>g.from>st&&!gs.some(x=>x.gems[0].n===g.gems[0].n)&&a.findIndex(x=>x.from>st&&x.gems[0].n===g.gems[0].n)===i);const gone=B.skills.filter(g=>g.alt&&g.to===st-1);
-  const card=g=>{const m=g.gems[0],now=vis(g,st),before=new Set(vis(g,st-1).map(x=>x.n)),nw=g.from===st&&st>0;
+  const card=g=>{const m=g.gems[0],now=vis(g,st),prev=g.cont&&g.from===st?B.skills.find(x=>x!==g&&x.to===st-1&&x.gems[0].n===m.n):null,before=new Set(vis(prev||g,st-1).map(x=>x.n)),nw=g.from===st&&st>0&&!g.cont;
     const lv=(st<7?(m.req?'ab Level '+m.req:(m.t?'ab Gem-Lvl '+m.t:'')):(m.lvl?'Gem-Lvl '+m.lvl:''))+(g.sp?(st<7||m.lvl?' · ':'')+g.sp+' Spirit':'');const more=g.gems.length-1-now.length;
     return `<div class="sg${nw?' new':''}">${nw?'<span class="nb">Neu</span>':''}<div class="main"><img src="${esc(m.i)}" alt=""><div><b>${esc(m.n)}</b><small>${esc(g.role)}${lv?` · ${lv}`:''}${g.use?` · ${g.use} % der Spieler`:''}</small></div></div>
     <div class="sups">${now.map(s=>`<span class="sup${!nw&&st>0&&!before.has(s.n)?' fresh':''}"><img src="${esc(s.i)}" alt="">${esc(s.n)}${!nw&&st>0&&!before.has(s.n)?' <i>neu</i>':''}</span>`).join('')}${g.alt?`<span class="slots">${g.til?`Übergang bis Level ${g.til}, dann kommt ${esc(g.repl)}`:`Übergang bis ${esc(B.stages[g.to+1])}, dann kommt ${esc(g.repl)}`}</span>`:''}<span class="slots">${now.length}/${CAP[st]} Supports${more>0?` · ${more} kommen später`:''}</span></div>${m.tip?`<div class="tip">${esc(m.tip)}</div>`:''}</div>`};
@@ -451,9 +451,10 @@ function asc(){
 // ---------- tree ----------
 const IC=new Map();const ICON=u=>{if(!IC.has(u)){const im=new Image();im.onload=()=>draw();im.src=u;IC.set(u,im)}return IC.get(u)};
 let TR=false,cv,ctx,W=0,H=0,dpr=1,sc=.05,ox=0,oy=0,pick=-1,fitted=false;const R=[22,40,54,34,20,66];
-const TT=()=>D.trees[B.tree.treeKey];
-const WS=i=>(B.tree.ws||{})[i]||0;let SETM=false;try{SETM=localStorage.getItem('pp-ws')==='1'}catch(e){}const HASWS=()=>Object.keys(B.tree.ws||{}).length>0;const SIMP=()=>B.tree.simple||1;const HID=i=>!SETM&&((WS(i)&&WS(i)!==SIMP())||(B.tree.hs||[]).includes(+i));const CNT=s=>{let c=[-1,0,0];for(const [i,x] of Object.entries(B.tree.alloc))if(x<=s&&(SETM||!(B.tree.hs||[]).includes(+i)))c[WS(i)]++;return c};const PTS=s=>{const c=CNT(s);return c[0]+(SETM?Math.max(c[1],c[2]):c[SIMP()])};const FREE=s=>{const n=B.tree.nxt&&B.tree.nxt[s];if(!n)return 0;const c=CNT(s);return n[0]+Math.max(c[1],c[2])-(SETM?Math.max(c[1],c[2]):c[SIMP()])};const NN=i=>(B.tree.attr&&B.tree.attr[i])||T.nodes[i][3];
-const AL=()=>new Map(Object.entries(B.tree.alloc).filter(([k])=>!HID(k)).map(([k,v])=>[+k,v]));
+const BT=()=>B.treeSt?(B.treeSt.find(t=>st<=t.to)||B.treeSt[B.treeSt.length-1]):B.tree;
+const TT=()=>D.trees[BT().treeKey];
+const WS=i=>(BT().ws||{})[i]||0;let SETM=false;try{SETM=localStorage.getItem('pp-ws')==='1'}catch(e){}const HASWS=()=>Object.keys(BT().ws||{}).length>0;const SIMP=()=>BT().simple||1;const HID=i=>!SETM&&((WS(i)&&WS(i)!==SIMP())||(BT().hs||[]).includes(+i));const CNT=s=>{let c=[-1,0,0];for(const [i,x] of Object.entries(BT().alloc))if(x<=s&&(SETM||!(BT().hs||[]).includes(+i)))c[WS(i)]++;return c};const PTS=s=>{const c=CNT(s);return c[0]+(SETM?Math.max(c[1],c[2]):c[SIMP()])};const FREE=s=>{const n=BT().nxt&&BT().nxt[s];if(!n)return 0;const c=CNT(s);return n[0]+Math.max(c[1],c[2])-(SETM?Math.max(c[1],c[2]):c[SIMP()])};const NN=i=>(BT().attr&&BT().attr[i])||T.nodes[i][3];
+const AL=()=>new Map(Object.entries(BT().alloc).filter(([k])=>!HID(k)).map(([k,v])=>[+k,v]));
 function col(s){if(s===undefined)return null;if(!staged())return['#c8a35a','#86d8ee','#d98a4f'][s];if(s===st)return'#86d8ee';if(s<st)return'#c8a35a';return'fut'}
 function initTree(){if(TR){resize();return}TR=true;cv=document.getElementById('cv');ctx=cv.getContext('2d');new ResizeObserver(resize).observe(document.getElementById('stage'));bind();resize();list()}
 function resize(){const e=document.getElementById('stage');dpr=devicePixelRatio||1;W=e.clientWidth;H=e.clientHeight;if(!W)return;cv.width=W*dpr;cv.height=H*dpr;if(!fitted)fit();else draw()}
@@ -473,21 +474,21 @@ function draw(){
     if(n[2]===1||n[2]===2){ctx.lineWidth=Math.max(5,1/sc);ctx.strokeStyle=c&&c!=='fut'?'#fff':'#4a525d';ctx.stroke()}
     if(i===pick){ctx.lineWidth=3/sc;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(n[0],n[1],r+9/sc,0,7);ctx.stroke()}}
   ctx.restore();
-  if(sc>.055){for(const k of B.tree.notables){if(!k[3]||HID(k[0]))continue;const s=al.get(k[0]);if(staged()&&s>st)continue;const n=N[k[0]],x=n[0]*sc+ox,y=n[1]*sc+oy,r=Math.max(9,R[n[2]]*sc);if(x<-30||x>W+30||y<-30||y>H+30)continue;const im=ICON(k[3]);if(!im.complete||!im.naturalWidth)continue;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.lineWidth=2;ctx.strokeStyle=col(s)==='fut'?'#8c8577':col(s);ctx.stroke();if(SETM&&WS(k[0])){ctx.beginPath();ctx.arc(x,y,r+4,0,7);ctx.lineWidth=3;ctx.strokeStyle=WS(k[0])===1?'#b58cff':'#ff9d5c';ctx.stroke()}}}
+  if(sc>.055){for(const k of BT().notables){if(!k[3]||HID(k[0]))continue;const s=al.get(k[0]);if(staged()&&s>st)continue;const n=N[k[0]],x=n[0]*sc+ox,y=n[1]*sc+oy,r=Math.max(9,R[n[2]]*sc);if(x<-30||x>W+30||y<-30||y>H+30)continue;const im=ICON(k[3]);if(!im.complete||!im.naturalWidth)continue;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.lineWidth=2;ctx.strokeStyle=col(s)==='fut'?'#8c8577':col(s);ctx.stroke();if(SETM&&WS(k[0])){ctx.beginPath();ctx.arc(x,y,r+4,0,7);ctx.lineWidth=3;ctx.strokeStyle=WS(k[0])===1?'#b58cff':'#ff9d5c';ctx.stroke()}}}
   if(sc>.16){ctx.font='12px "Source Sans 3",sans-serif';ctx.textAlign='center';for(const [i,s] of al){const n=N[i];if(n[2]===1||n[2]===2||(staged()&&s>st))continue;const x=n[0]*sc+ox,y=n[1]*sc+oy;if(x<-40||x>W+40||y<-20||y>H+20)continue;const t=NN(i);const w=ctx.measureText(t).width+8;ctx.fillStyle='rgba(8,9,11,.75)';ctx.fillRect(x-w/2,y+8,w,16);ctx.fillStyle='#bdb6a6';ctx.fillText(t,x,y+20)}}
   ctx.font='600 12.5px "Source Sans 3",sans-serif';ctx.textAlign='center';
-  for(const k of B.tree.notables){if(HID(k[0]))continue;const n=N[k[0]],x=n[0]*sc+ox,y=n[1]*sc+oy;if(x<-60||x>W+60||y<-20||y>H+20)continue;const later=staged()&&k[2]>st;if(later&&sc<.07)continue;
+  for(const k of BT().notables){if(HID(k[0]))continue;const n=N[k[0]],x=n[0]*sc+ox,y=n[1]*sc+oy;if(x<-60||x>W+60||y<-20||y>H+20)continue;const later=staged()&&k[2]>st;if(later&&sc<.07)continue;
     const w=ctx.measureText(k[1]).width+10;ctx.fillStyle='rgba(8,9,11,.85)';const oy2=sc>.055?Math.max(9,R[n[2]]*sc)+4:12;ctx.fillRect(x-w/2,y+oy2,w,18);ctx.fillStyle=later?'#8c8577':(SETM&&WS(k[0])?(WS(k[0])===1?'#c9a8ff':'#ffb27d'):(col(k[2])||'#fff'));ctx.fillText(k[1],x,y+oy2+13)}
 }
 function list(){
   if(!TR)return;const al=AL();const cnt=[...al.values()].filter(s=>on(s)).length;
   document.getElementById('t-h').textContent=staged()?`${PTS(st)} Punkte bis ${B.stages[st]}`:`${al.size} Punkte`;
-  document.getElementById('t-sub').textContent=staged()?((B.id==='own'?'Echter 1.0-Tree nach dem Guide.':'Echter 1.0-Tree eines Top-Spielers.')+(B.tree.nxt&&B.tree.nxt[st]&&FREE(st)&&B.tree.nxt[st][1]?` ${FREE(st)} Punkte übrig. Nächstes Ziel: ${B.tree.nxt[st][1]}.`:'')+(st===7&&B.tree.anoint&&B.tree.anoint.length?` Extra über Amulett/Jewel: ${B.tree.anoint.join(', ')}.`:'')):'Dein echter Tree aus 0.5. Gold ist immer aktiv, Blau und Orange gelten nur mit Waffen-Set 1 bzw. 2.';
-  document.getElementById('leg').innerHTML=staged()?'<span><i style="background:#c8a35a"></i>Schon geskillt</span><span><i style="background:#86d8ee"></i>Dieser Abschnitt</span><span><i style="border:2px solid #8c8577"></i>Später</span>'+(SETM&&HASWS()?'<span><i style="border:2px solid #b58cff"></i>Nur Waffen-Set 1</span><span><i style="border:2px solid #ff9d5c"></i>Nur Waffen-Set 2</span>':''):B.tree.sets.map((s,i)=>`<span><i style="background:${['#c8a35a','#86d8ee','#d98a4f'][i]}"></i>${esc(s)}</span>`).join('');
+  document.getElementById('t-sub').textContent=staged()?((B.id==='own'||B.guide?'Echter 1.0-Tree nach dem Guide.'+(BT().note?' '+tr(BT().note):''):'Echter 1.0-Tree eines Top-Spielers.')+(BT().nxt&&BT().nxt[st]&&FREE(st)&&BT().nxt[st][1]?` ${FREE(st)} Punkte übrig. Nächstes Ziel: ${BT().nxt[st][1]}.`:'')+(st===7&&BT().anoint&&BT().anoint.length?` Extra über Amulett/Jewel: ${BT().anoint.join(', ')}.`:'')):'Dein echter Tree aus 0.5. Gold ist immer aktiv, Blau und Orange gelten nur mit Waffen-Set 1 bzw. 2.';
+  document.getElementById('leg').innerHTML=staged()?'<span><i style="background:#c8a35a"></i>Schon geskillt</span><span><i style="background:#86d8ee"></i>Dieser Abschnitt</span><span><i style="border:2px solid #8c8577"></i>Später</span>'+(SETM&&HASWS()?'<span><i style="border:2px solid #b58cff"></i>Nur Waffen-Set 1</span><span><i style="border:2px solid #ff9d5c"></i>Nur Waffen-Set 2</span>':''):BT().sets.map((s,i)=>`<span><i style="background:${['#c8a35a','#86d8ee','#d98a4f'][i]}"></i>${esc(s)}</span>`).join('');
   const wb=document.getElementById('wsbox');const cs=CNT(st);wb.style.display=staged()&&HASWS()?'':'none';wb.innerHTML=`<div class="wst"><button data-w="0" class="${SETM?'':'on'}">Einfach</button><button data-w="1" class="${SETM?'on':''}">Mit Waffen-Sets</button></div>`+(SETM?`<p><b>Zusammen ${cs[0]+Math.max(cs[1],cs[2])} Punkte</b></p><p><b>${cs[0]} normal</b> + <b>${Math.max(cs[1],cs[2])} für beide Sets</b> (<b style="color:#c9a8ff">Set 1: ${cs[1]}</b>, <b style="color:#ffb27d">Set 2: ${cs[2]}</b>)</p><p>Set 1 und Set 2 nicht zusammenzählen: Ein Punkt zahlt für einen Platz in Set 1 und einen in Set 2. Hast du alle Punkte schon normal verteilt, ist für die Sets nichts mehr frei. Dann nimm „Einfach“.</p><p>Der ganze Zweig muss zum selben Set gehören, auch der große Punkt am Ende. Taste oder Klick auf dem Punkt halten, dann Set 1 oder 2 wählen.</p>`:`<p>Alles hier setzt du mit ganz normalen Punkten. Waffen-Sets kannst du ignorieren.</p>`);
-  document.getElementById('nl').innerHTML=B.tree.notables.map((k,j)=>{if(HID(k[0]))return '';const later=staged()&&k[2]>st,cu=staged()&&k[2]===st;return `<li><button data-j="${j}" class="${cu?'cur':''}${later?' later':''}"><img src="${esc(k[3])}" alt="" loading="lazy"><span><b>${esc(k[1])}</b>${k[4]?` <small>· ${k[4]}/5 Top</small>`:''}${k[6]?`<em>${esc(k[6])}</em>`:''}<i>${esc(k[5])}</i></span><small>${esc(staged()?B.stages[k[2]]:B.tree.sets[k[2]])}${SETM&&WS(k[0])?' · Waffen-Set '+WS(k[0]):''}</small></button></li>`}).join('');
+  document.getElementById('nl').innerHTML=BT().notables.map((k,j)=>{if(HID(k[0]))return '';const later=staged()&&k[2]>st,cu=staged()&&k[2]===st;return `<li><button data-j="${j}" class="${cu?'cur':''}${later?' later':''}"><img src="${esc(k[3])}" alt="" loading="lazy"><span><b>${esc(k[1])}</b>${k[4]?` <small>· ${k[4]}/5 Top</small>`:''}${k[6]?`<em>${esc(k[6])}</em>`:''}<i>${esc(k[5])}</i></span><small>${esc(staged()?B.stages[k[2]]:BT().sets[k[2]])}${SETM&&WS(k[0])?' · Waffen-Set '+WS(k[0]):''}</small></button></li>`}).join('');
 }
-function info(i){pick=i;const b=document.getElementById('ni');if(i<0){b.classList.remove('on');draw();return}const n=T.nodes[i];const k=B.tree.notables.find(x=>x[0]===i);document.getElementById('ni-n').innerHTML=(k&&k[3]?`<img src="${esc(k[3])}" alt="">`:'')+esc(NN(i)||'Node')+(SETM&&WS(i)?` <small style="color:var(--mute)">Nur Waffen-Set ${WS(i)}</small>`:'');document.getElementById('ni-s').textContent=(k&&k[6]?k[6]+'\n\n':'')+(n[4]||'');b.classList.add('on');draw()}
+function info(i){pick=i;const b=document.getElementById('ni');if(i<0){b.classList.remove('on');draw();return}const n=T.nodes[i];const k=BT().notables.find(x=>x[0]===i);document.getElementById('ni-n').innerHTML=(k&&k[3]?`<img src="${esc(k[3])}" alt="">`:'')+esc(NN(i)||'Node')+(SETM&&WS(i)?` <small style="color:var(--mute)">Nur Waffen-Set ${WS(i)}</small>`:'');document.getElementById('ni-s').textContent=(k&&k[6]?k[6]+'\n\n':'')+(n[4]||'');b.classList.add('on');draw()}
 function zoomAt(f,x,y){const ns=Math.min(.6,Math.max(.012,sc*f));ox=x-(x-ox)*ns/sc;oy=y-(y-oy)*ns/sc;sc=ns;draw()}
 function bind(){
   const e=document.getElementById('stage'),pt=new Map();let mv=0,pd=0;
@@ -499,7 +500,7 @@ function bind(){
   e.addEventListener('wheel',v=>{v.preventDefault();const r=e.getBoundingClientRect();zoomAt(Math.exp(-v.deltaY*.0015),v.clientX-r.left,v.clientY-r.top)},{passive:false});
   document.getElementById('zi').onclick=()=>zoomAt(1.4,W/2,H/2);document.getElementById('zo').onclick=()=>zoomAt(1/1.4,W/2,H/2);document.getElementById('zf').onclick=()=>{info(-1);fit()};
   document.getElementById('wsbox').onclick=v=>{const b=v.target.closest('button');if(!b)return;SETM=b.dataset.w==='1';try{localStorage.setItem('pp-ws',SETM?'1':'0')}catch(e){}info(-1);draw();list()};
-  document.getElementById('nl').onclick=v=>{const b=v.target.closest('button');if(!b)return;const k=B.tree.notables[+b.dataset.j];const n=T.nodes[k[0]];sc=Math.max(sc,.16);ox=W/2-n[0]*sc;oy=H/2-n[1]*sc;info(k[0])};
+  document.getElementById('nl').onclick=v=>{const b=v.target.closest('button');if(!b)return;const k=BT().notables[+b.dataset.j];const n=T.nodes[k[0]];sc=Math.max(sc,.16);ox=W/2-n[0]*sc;oy=H/2-n[1]*sc;info(k[0])};
 }
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 render();if(view==='tree')initTree();
