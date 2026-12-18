@@ -126,7 +126,7 @@ main{overflow:auto}
 .tradebtn.t2{background:none!important;color:#d98a4f!important;box-shadow:inset 0 0 0 1px #d98a4f}.tq{margin-top:8px;opacity:.85}.tradebtn{display:inline-block;background:#d98a4f;color:#140b04;font-weight:700;text-decoration:none;border-radius:6px;padding:6px 12px;font-size:14px}
 .stag{position:absolute;left:3px;bottom:3px;font-size:10px;font-weight:700;color:#0b0d10;border-radius:4px;padding:0 4px;line-height:15px}
 #wsbox{margin:10px 0 14px;font-size:13.5px;line-height:1.45}#wsbox p{margin:8px 0 0}.wst{display:flex;gap:6px}.wst button{flex:1;padding:8px 6px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--mute);font:inherit;font-weight:600;cursor:pointer}.wst button.on{border-color:#c8a35a;color:var(--ink);background:rgba(200,163,90,.12)}
-</style>
+.al div.chs{margin-top:8px;display:flex;flex-direction:column;gap:6px;background:none;border:0;padding:0;border-radius:0}.al div.cht{display:block;font-size:12px;color:var(--mute);background:none;border:0;padding:0}.al div.cho{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:none;opacity:.6}.al div.cho.pk{border-color:var(--gold);opacity:1;background:rgba(200,163,90,.08)}.al div.cho img{width:28px;height:28px;border-width:1px}.al div.cho b{font-size:14px}.al div.cho small{font-size:12px}.pkb{font-size:11px;font-weight:700;color:#11151a;background:var(--gold);border-radius:6px;padding:1px 6px}</style>
 </head>
 <body>
 <div class="app">
@@ -286,8 +286,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1797593773"></script>
-<script src="i18n.js?v=1797593773"></script>
+<script src="data.js?v=1797595178"></script>
+<script src="i18n.js?v=1797595178"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -436,6 +436,9 @@ function skills(){
     +gone.map(g=>`<div class="sg gone"><span class="nb wg">Weg</span><div class="main"><img src="${esc(g.gems[0].i)}" alt=""><div><b>${esc(g.gems[0].n)}</b><small>Übergang</small></div></div><div class="sups"><span class="slots">Rausnehmen, ab jetzt ${esc(g.repl)} nutzen.</span></div></div>`).join('')+gs.map(card).join('')
     +(soon.length?`<div class="soon"><b>Kommt später</b>${soon.map(g=>`<span><img src="${esc(g.gems[0].i)}" alt="">${esc(g.gems[0].n)} <em>${esc(B.stages[g.from])}${g.spw?' · '+g.sp+' Spirit':''}</em></span>`).join('')}</div>`:'');
 }
+function chBox(i){const c=(B.asc.choice||{})[i];if(!c)return '';
+  const tot=c.opts.reduce((a,o)=>a+o[3],0);let en=false;try{en=localStorage.getItem('pp-lang')==='en'}catch(e){}
+  return `<div class="chs"><div class="cht">${en?'Choose 1 of '+c.opts.length+':':'Hier wählst du 1 von '+c.opts.length+':'}</div>`+c.opts.map((o,j)=>`<div class="cho${j===c.pick?' pk':''}">${o[2]?`<img src="${esc(o[2])}" alt="">`:''}<span><b>${esc(o[0])}</b>${j===c.pick?` <span class="pkb">${c.how==='guide'?(en?'Per guide':'Laut Guide'):(en?'Take this':'Nimm das')}</span>`:''}${c.how!=='guide'&&tot?` <span class="mute">· ${o[3]} ${en?'of':'von'} ${c.n} ${en?'top players':'Top-Spielern'}</span>`:''}<small>${esc(o[1])}</small></span></div>`).join('')+`</div>`}
 function asc(){
   const A=B.asc,N=A.nodes;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const n of N){a=Math.min(a,n[0]);b=Math.min(b,n[1]);c=Math.max(c,n[0]);d=Math.max(d,n[1])}
   const s=Math.min(300/(c-a),400/(d-b)),P=n=>[300+(n[0]-(a+c)/2)*s,260+(n[1]-(b+d)/2)*s];
@@ -449,7 +452,7 @@ function asc(){
   document.getElementById('asvg').innerHTML=o;
   const ord=[...A.alloc].sort((x,y)=>x[1]-y[1]);
   document.getElementById('al').innerHTML=ord.map(([i,s,to])=>{const n=N[i],o2=onA([i,s,to]),cu=staged()&&s===st;const big=n[2]===1;
-    return `<div class="${o2?'':'off'}${cu?' cur':''}${big?'':' small'}"><img src="${esc(n[5])}" alt=""><span><b>${esc(n[3])}</b>${staged()&&s>=0?` <span class="mute">· ${esc(B.stages[s])}${to!=null?' · danach wieder raus':''}</span>`:''}${n[6]?`<em>${esc(n[6])}</em>`:''}<small>${esc(n[4])}</small></span></div>`}).join('');
+    return `<div class="${o2?'':'off'}${cu?' cur':''}${big?'':' small'}"><img src="${esc(n[5])}" alt=""><span><b>${esc(n[3])}</b>${staged()&&s>=0?` <span class="mute">· ${esc(B.stages[s])}${to!=null?' · danach wieder raus':''}</span>`:''}${n[6]?`<em>${esc(n[6])}</em>`:''}<small>${esc(n[4])}</small>${chBox(i)}</span></div>`}).join('');
 }
 // ---------- tree ----------
 const IC=new Map();const ICON=u=>{if(!IC.has(u)){const im=new Image();im.onload=()=>draw();im.src=u;IC.set(u,im)}return IC.get(u)};
