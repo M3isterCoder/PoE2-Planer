@@ -286,8 +286,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1797591123"></script>
-<script src="i18n.js?v=1797591123"></script>
+<script src="data.js?v=1797593773"></script>
+<script src="i18n.js?v=1797593773"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -439,7 +439,7 @@ function skills(){
 function asc(){
   const A=B.asc,N=A.nodes;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const n of N){a=Math.min(a,n[0]);b=Math.min(b,n[1]);c=Math.max(c,n[0]);d=Math.max(d,n[1])}
   const s=Math.min(300/(c-a),400/(d-b)),P=n=>[300+(n[0]-(a+c)/2)*s,260+(n[1]-(b+d)/2)*s];
-  const al=new Map(A.alloc.map(x=>[x[0],x[1]]));const isOn=i=>al.has(i)&&on(al.get(i));
+  const onA=x=>on(x[1])&&!(staged()&&x[2]!=null&&st>x[2]);const isOn=i=>A.alloc.some(x=>x[0]===i&&onA(x));
   const rr=n=>n[2]===1?20:(n[2]===5?16:11);let o='<defs>'+N.map((n,i)=>n[5]?`<clipPath id="c${i}"><circle cx="${P(n)[0]}" cy="${P(n)[1]}" r="${rr(n)}"/></clipPath>`:'').join('')+'</defs>';
   for(const e of A.edges){const p=P(N[e[0]]),q=P(N[e[1]]),l=isOn(e[0])&&isOn(e[1]);o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${l?'#c8a35a':'#333c48'}" stroke-width="${l?5:3}"/>`}
   N.forEach((n,i)=>{const p=P(n),l=isOn(i),nb=n[2]===1;
@@ -448,8 +448,8 @@ function asc(){
     if(nb||(l&&n[2]===0&&staged())){const lf=p[0]<300;o+=`<text x="${p[0]+(lf?-28:28)}" y="${p[1]+5}" text-anchor="${lf?'end':'start'}" font-size="${nb?13:11}" font-weight="${l?700:400}" fill="${l?'#e9e4d8':'#6d675c'}">${esc(n[3])}</text>`}});
   document.getElementById('asvg').innerHTML=o;
   const ord=[...A.alloc].sort((x,y)=>x[1]-y[1]);
-  document.getElementById('al').innerHTML=ord.map(([i,s])=>{const n=N[i],o2=on(s),cu=staged()&&s===st;const big=n[2]===1;
-    return `<div class="${o2?'':'off'}${cu?' cur':''}${big?'':' small'}"><img src="${esc(n[5])}" alt=""><span><b>${esc(n[3])}</b>${staged()&&s>=0?` <span class="mute">· ${esc(B.stages[s])}</span>`:''}${n[6]?`<em>${esc(n[6])}</em>`:''}<small>${esc(n[4])}</small></span></div>`}).join('');
+  document.getElementById('al').innerHTML=ord.map(([i,s,to])=>{const n=N[i],o2=onA([i,s,to]),cu=staged()&&s===st;const big=n[2]===1;
+    return `<div class="${o2?'':'off'}${cu?' cur':''}${big?'':' small'}"><img src="${esc(n[5])}" alt=""><span><b>${esc(n[3])}</b>${staged()&&s>=0?` <span class="mute">· ${esc(B.stages[s])}${to!=null?' · danach wieder raus':''}</span>`:''}${n[6]?`<em>${esc(n[6])}</em>`:''}<small>${esc(n[4])}</small></span></div>`}).join('');
 }
 // ---------- tree ----------
 const IC=new Map();const ICON=u=>{if(!IC.has(u)){const im=new Image();im.onload=()=>draw();im.src=u;IC.set(u,im)}return IC.get(u)};
