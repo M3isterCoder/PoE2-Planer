@@ -14,7 +14,7 @@ h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.15;font-weight:
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .mute{color:var(--mute)}
-.jwl{display:grid;gap:10px;margin-top:6px}.jwc{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px}.jwc>img{width:44px;height:44px;object-fit:contain;flex:none}.jwc b{display:block;font-weight:600}.jwc small{display:block;color:var(--mute);font-size:13px;margin:2px 0 6px}.jwc ul{margin:0 0 8px;padding-left:18px;color:#8d8df0;font-size:14px;line-height:1.4}.jwc ul i{color:var(--mute);font-style:normal}.jwc .tradebtn{font-size:13px;padding:5px 10px;margin:0 6px 4px 0}
+.jwl{display:grid;gap:10px;margin-top:6px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}#jwx{margin-top:8px}.jwc{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px}.jwc>img{width:44px;height:44px;object-fit:contain;flex:none}.jwc b{display:block;font-weight:600}.jwc small{display:block;color:var(--mute);font-size:13px;margin:2px 0 6px}.jwc ul{margin:0 0 8px;padding-left:18px;color:#8d8df0;font-size:14px;line-height:1.4}.jwc ul i{color:var(--mute);font-style:normal}.jwc .tradebtn{font-size:13px;padding:5px 10px;margin:0 6px 4px 0}
 
 img{display:block}
 .app{height:100%;display:grid;grid-template-rows:auto auto auto minmax(0,1fr)}
@@ -209,6 +209,7 @@ main{overflow:auto}
     <div><div id="wsw"></div><div class="doll" id="doll"></div><div id="extra"></div></div>
     <div><div class="itip" id="itip"></div><p class="mute" id="gnote" style="font-size:13.5px"></p></div>
   </div>
+  <div id="jwx"></div>
 </section>
 
 <style>
@@ -424,8 +425,8 @@ function gear(){
     x+=`<div class="lab" style="margin-top:16px">Waffen-Set 2 (Offhand)</div><div class="row"><button class="mini tall" data-s="swap2"><img src="${esc(sw[4])}" alt="${esc(sw[1])}"></button></div>`;
     x+=`<div class="lab" style="margin-top:16px">Flasks &amp; Charms</div><div class="row">${B.flasks.map((f,i)=>`<button class="mini${f[2].includes('Flasks')?' tall':''}" data-f="${i}" title="${esc(f[0])}"><img src="${esc(f[2])}" alt="${esc(f[0])}"></button>`).join('')}</div>`;
     x+=`<div class="lab" style="margin-top:16px">Jewels</div><div class="row">${B.jewels.map((j,i)=>`<button class="mini" data-j="${i}" title="${esc(j[0])}"><img src="${esc(j[3])}" alt="${esc(j[0])}"></button>`).join('')}</div>`;}
-  else{x=`<div class="lab" style="margin-top:16px">Alle Abschnitte</div><div class="prog">${B.phases.map((P,i)=>`<button class="pg${i===st?' on':''}" data-st="${i}"><img src="${esc(P.gear[0].img)}" alt=""><span>${esc(B.stages[i])}<small>${esc(P.gear[0].base)}</small></span></button>`).join('')}</div>`;x+=jwHTML()}
-  document.getElementById('extra').innerHTML=x;
+  else{x=`<div class="lab" style="margin-top:16px">Alle Abschnitte</div><div class="prog">${B.phases.map((P,i)=>`<button class="pg${i===st?' on':''}" data-st="${i}"><img src="${esc(P.gear[0].img)}" alt=""><span>${esc(B.stages[i])}<small>${esc(P.gear[0].base)}</small></span></button>`).join('')}</div>`}
+  document.getElementById('extra').innerHTML=x;document.getElementById('jwx').innerHTML=B.id==='lich'?'':jwHTML();
 }
 document.getElementById('v-gear').onclick=e=>{const w=e.target.closest('[data-w]');if(w){wset=+w.dataset.w;sel=wset===1?'weapon':'weapon2';gear();return}const q=e.target.closest('[data-st]');if(q){st=+q.dataset.st;save();render();return}const s=e.target.closest('[data-s]');if(s){sel=s.dataset.s;gear();return}
   const f=e.target.closest('[data-f]'),j=e.target.closest('[data-j]');let n,b,m,c,sr;
