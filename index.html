@@ -14,6 +14,8 @@ h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.15;font-weight:
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .mute{color:var(--mute)}
+.jwl{display:grid;gap:10px;margin-top:6px}.jwc{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px}.jwc>img{width:44px;height:44px;object-fit:contain;flex:none}.jwc b{display:block;font-weight:600}.jwc small{display:block;color:var(--mute);font-size:13px;margin:2px 0 6px}.jwc ul{margin:0 0 8px;padding-left:18px;color:#8d8df0;font-size:14px;line-height:1.4}.jwc ul i{color:var(--mute);font-style:normal}.jwc .tradebtn{font-size:13px;padding:5px 10px;margin:0 6px 4px 0}
+
 img{display:block}
 .app{height:100%;display:grid;grid-template-rows:auto auto auto minmax(0,1fr)}
 /* top */
@@ -286,8 +288,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1797735227"></script>
-<script src="i18n.js?v=1797735227"></script>
+<script src="data.js?v=1797815167"></script>
+<script src="i18n.js?v=1797815167"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -400,6 +402,12 @@ function tipHTML(it){
   const col=it.r===3?'var(--uniq)':'var(--rare)';
   return `<header><b style="color:${col}">${esc(it.name)}</b><span style="color:${col}">${esc(it.base)}</span></header><div class="sec"><ul>${it.mods.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`+srcHTML(it.src);
 }
+function jwHTML(){const J=B.jw;if(!J||st<6)return '';
+  const card=(img,name,col,sub,mods,btns)=>`<div class="jwc">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:''}<div><b style="color:${col}">${esc(name)}</b><small>${esc(sub)}</small>${mods.length?`<ul>${mods.map(m=>`<li>${esc(m[0])}${m[1]!=null?` <i>(${m[1]} %)</i>`:''}</li>`).join('')}</ul>`:''}${btns.map(b=>`<a class="tradebtn${b[2]?' t2':''}" href="${esc(b[1])}" target="_blank" rel="noopener">${esc(b[0])}</a>`).join('')}</div></div>`;
+  let o=`<div class="lab" style="margin-top:16px">Juwelen</div><p class="mute" style="margin:0 0 4px">${esc(J.note)}</p><div class="jwl">`;
+  for(const u of J.u)o+=card(u.img,u.n,'var(--uniq)',u.sub,u.mods.map(m=>[m,null]),[['Im Trade suchen',u.trade]]);
+  for(const r of J.r)o+=card(r.img,r.n,'var(--rare)',r.sub,r.mods,[['Günstig und gut',r.trade],['Stärker, teurer',r.trade2,1]]);
+  return o+'</div>'}
 function gear(){
   const its=gearList();
   if(!sel||!its.find(g=>g.slot===sel)&&!(B.id==='lich'&&sel==='swap2'))sel=its[0].slot;
@@ -416,7 +424,7 @@ function gear(){
     x+=`<div class="lab" style="margin-top:16px">Waffen-Set 2 (Offhand)</div><div class="row"><button class="mini tall" data-s="swap2"><img src="${esc(sw[4])}" alt="${esc(sw[1])}"></button></div>`;
     x+=`<div class="lab" style="margin-top:16px">Flasks &amp; Charms</div><div class="row">${B.flasks.map((f,i)=>`<button class="mini${f[2].includes('Flasks')?' tall':''}" data-f="${i}" title="${esc(f[0])}"><img src="${esc(f[2])}" alt="${esc(f[0])}"></button>`).join('')}</div>`;
     x+=`<div class="lab" style="margin-top:16px">Jewels</div><div class="row">${B.jewels.map((j,i)=>`<button class="mini" data-j="${i}" title="${esc(j[0])}"><img src="${esc(j[3])}" alt="${esc(j[0])}"></button>`).join('')}</div>`;}
-  else x=`<div class="lab" style="margin-top:16px">Alle Abschnitte</div><div class="prog">${B.phases.map((P,i)=>`<button class="pg${i===st?' on':''}" data-st="${i}"><img src="${esc(P.gear[0].img)}" alt=""><span>${esc(B.stages[i])}<small>${esc(P.gear[0].base)}</small></span></button>`).join('')}</div>`;
+  else{x=`<div class="lab" style="margin-top:16px">Alle Abschnitte</div><div class="prog">${B.phases.map((P,i)=>`<button class="pg${i===st?' on':''}" data-st="${i}"><img src="${esc(P.gear[0].img)}" alt=""><span>${esc(B.stages[i])}<small>${esc(P.gear[0].base)}</small></span></button>`).join('')}</div>`;x+=jwHTML()}
   document.getElementById('extra').innerHTML=x;
 }
 document.getElementById('v-gear').onclick=e=>{const w=e.target.closest('[data-w]');if(w){wset=+w.dataset.w;sel=wset===1?'weapon':'weapon2';gear();return}const q=e.target.closest('[data-st]');if(q){st=+q.dataset.st;save();render();return}const s=e.target.closest('[data-s]');if(s){sel=s.dataset.s;gear();return}
