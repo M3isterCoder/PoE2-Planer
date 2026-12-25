@@ -27,6 +27,7 @@ img{display:block}
 .cur small{color:var(--mute);font-size:13px}
 .logo small{display:block;font:600 11px "Source Sans 3",sans-serif;color:var(--mute);letter-spacing:.02em}
 .pick{position:relative}
+.qg{grid-column:1/-1;font-size:13.5px;color:var(--ink)}.qg b{color:var(--gold2)}.qg span{color:#8f8fe8}.qg small{color:var(--mute);font-size:12.5px}
 .pat{margin-bottom:16px}.pat ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}.pat li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:baseline;font-size:15px;line-height:1.45}.pat li>span:first-child{font-size:12.5px;font-weight:700;color:var(--mute)}.pat li.Buff>span:first-child{color:#7fc46a}.pat li.Nerf>span:first-child{color:#e07a5f}.pat li.Neu>span:first-child{color:var(--ice)}.pat li b{color:var(--gold2)}
 .combo{margin-bottom:16px}.cmb{counter-reset:c;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .cmb li{counter-increment:c;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;font-size:15px}
@@ -291,8 +292,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1798210751"></script>
-<script src="i18n.js?v=1798210751"></script>
+<script src="data.js?v=1798213032"></script>
+<script src="i18n.js?v=1798213032"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -401,6 +402,7 @@ function tipHTML(it){
     if(x.why)o+=`<div class="sec de">${esc(x.why)}</div>`;
     if(x.look.length)o+=`<div class="sec"><div class="lab">Darauf achten</div><ul>${x.look.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`;
     if(x.ex)o+=`<div class="sec"><div class="lab">${x.look.length?'Beispiel vom besten Spieler':'Dieses Unique'}</div><div class="exn">${esc(x.ex[0])} · ${esc(x.ex[1])}</div><ul>${x.ex[2].map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`;
+    o+=qBox(x.q);
     if(x.runes)o+=`<div class="sec"><div class="lab">Runen</div>${x.runes.map(r=>`<div class="rune">${r[2]?`<img src="${esc(r[2])}" alt="">`:''}<div><b>${r[1]>1?r[1]+'× ':''}${esc(r[0])}</b><span>${esc(r[3])}</span>${r[5]?`<em>Später besser: ${esc(r[5])}</em>`:''}</div></div>`).join('')}<small class="rnote">${B.guide?'Diese Runen stecken im Guide drin.':'Diese Runen stecken beim besten Spieler drin.'}</small></div>`;
     return o+srcHTML(it.src)}
   const col=it.r===3?'var(--uniq)':'var(--rare)';
@@ -435,6 +437,16 @@ document.getElementById('v-gear').onclick=e=>{const w=e.target.closest('[data-w]
   const f=e.target.closest('[data-f]'),j=e.target.closest('[data-j]');let n,b,m,c,sr;
   if(f){const x=B.flasks[+f.dataset.f];[n,b,m,sr]=[x[0],x[1],x[3],x[4]];c='var(--uniq)'}else if(j){const x=B.jewels[+j.dataset.j];[n,b,m,sr]=[x[0],x[1],x[4],x[5]];c=x[2]===3?'var(--uniq)':'var(--rare)'}else return;
   document.getElementById('itip').innerHTML=tipHTML({name:n,base:b,r:c==='var(--uniq)'?3:2,mods:m,src:sr})};
+const EN=LANG==='en';
+function qBox(q){if(!q)return '';   // Qualität pro Item
+  const cat=q.cat?(EN?` for ${q.cat}`:` für ${q.cat}`):'';let t;
+  if(q.no)t=EN?`Barely matters for you here: Decay does not scale with weapon damage. Get your armour to 20% first.`:`Bringt dir hier kaum was: Decay hängt nicht am Waffenschaden. Bring lieber erst die Rüstung auf 20 %.`;
+  else if(st===7)t=q.v?(EN?`${q.c} of ${q.of} top players have quality here, usually ${q.v}%. Upgrade with ${q.cur}${cat}.`:`${q.c} von ${q.of} Top-Spielern haben hier Qualität drauf, meist ${q.v} %. Verbessern mit ${q.cur}${cat}.`):(EN?`Upgrade with ${q.cur}${cat}, normally up to 20%.`:`Verbessern mit ${q.cur}${cat}, normal geht das bis 20 %.`);
+  else if(st===6)t=EN?`Get items you keep to 20%. Upgrade with ${q.cur}${cat}.`:`Teile, die du behältst, auf 20 % bringen. Verbessern mit ${q.cur}${cat}.`;
+  else t=EN?`Not important in the campaign, you replace items too quickly. Save ${q.cur} for maps.`:`In der Kampagne unwichtig, du tauschst die Teile zu schnell aus. ${q.cur} lieber für die Maps sparen.`;
+  return `<div class="sec"><div class="lab">${EN?'Quality':'Qualität'}${st>=6&&!q.no?`: ${st===7&&q.v?q.v:20} %`:''}</div><p class="srct" style="margin:0">${esc(t)}</p></div>`}
+function qGem(q){if(!q)return '';   // Qualität pro Skill
+  const v=st===7&&q.v?q.v:20;return `<div class="qg"><b>${EN?'Quality':'Qualität'} ${v} %</b>${q.fx?` <span>${esc(q.fx)}</span>`:''}${st===7&&q.c&&q.of>=4?` <small>· ${EN?`${q.c} of ${q.of} top players with this skill have it`:`${q.c} von ${q.of} Top-Spielern mit dem Skill haben sie drauf`}</small>`:''}</div>`}
 function skills(){
   const CAP=[2,3,3,4,4,4,5,5],GL=[4,7,9,11,13,14,17];
   const vis=(g,s)=>s<0?[]:g.gems.slice(1).filter(x=>x.s<=s).slice(0,CAP[s]);
@@ -443,8 +455,8 @@ function skills(){
   const card=g=>{const m=g.gems[0],now=vis(g,st),prev=g.cont&&g.from===st?B.skills.find(x=>x!==g&&x.to===st-1&&x.gems[0].n===m.n):null,before=new Set(vis(prev||g,st-1).map(x=>x.n)),nw=g.from===st&&st>0&&!g.cont;
     const lv=(st<7?(m.req?'ab Level '+m.req:(m.t?'ab Gem-Lvl '+m.t:'')):(m.lvl?'Gem-Lvl '+m.lvl:''))+(g.sp?(st<7||m.lvl?' · ':'')+g.sp+' Spirit':'');const more=g.gems.length-1-now.length;
     return `<div class="sg${nw?' new':''}">${nw?'<span class="nb">Neu</span>':''}<div class="main"><img src="${esc(m.i)}" alt=""><div><b>${esc(m.n)}</b><small>${esc(g.role)}${lv?` · ${lv}`:''}${g.use?` · ${g.use} % der Spieler`:''}</small></div></div>
-    <div class="sups">${now.map(s=>`<span class="sup${!nw&&st>0&&!before.has(s.n)?' fresh':''}"><img src="${esc(s.i)}" alt="">${esc(s.n)}${!nw&&st>0&&!before.has(s.n)?' <i>neu</i>':''}</span>`).join('')}${g.alt?`<span class="slots">${g.til?`Übergang bis Level ${g.til}, dann kommt ${esc(g.repl)}`:`Übergang bis ${esc(B.stages[g.to+1])}, dann kommt ${esc(g.repl)}`}</span>`:''}<span class="slots">${now.length}/${CAP[st]} Supports${more>0?` · ${more} kommen später`:''}</span></div>${m.tip?`<div class="tip">${esc(m.tip)}</div>`:''}</div>`};
-  document.getElementById('sk').innerHTML=`<p class="mute" style="margin:0 0 4px">Nur Gems, die du in <b>${esc(B.stages[st])}</b> wirklich haben kannst (nach Gem-Stufe). Support-Plätze wachsen mit Jeweller's Orbs: ${CAP[st]} pro Skill. <span class="nbi">Neu</span> = kommt in diesem Abschnitt dazu.</p>${B.spirit?`<p class="mute" style="margin:0 0 4px"><b>Spirit:</b> ${B.spirit[st][0]}${B.spirit[st][1]?' / '+B.spirit[st][1]:''} belegt. Spirit-Skills (Herald, Auren …) kommen erst rein, wenn genug Spirit da ist (Kampagne: 30 in Akt 1, +30 in Akt 3, +40 in Akt 5, dazu Gear).</p>`:''}`
+    <div class="sups">${now.map(s=>`<span class="sup${!nw&&st>0&&!before.has(s.n)?' fresh':''}"><img src="${esc(s.i)}" alt="">${esc(s.n)}${!nw&&st>0&&!before.has(s.n)?' <i>neu</i>':''}</span>`).join('')}${g.alt?`<span class="slots">${g.til?`Übergang bis Level ${g.til}, dann kommt ${esc(g.repl)}`:`Übergang bis ${esc(B.stages[g.to+1])}, dann kommt ${esc(g.repl)}`}</span>`:''}<span class="slots">${now.length}/${CAP[st]} Supports${more>0?` · ${more} kommen später`:''}</span></div>${qGem(m.q)}${m.tip?`<div class="tip">${esc(m.tip)}</div>`:''}</div>`};
+  document.getElementById('sk').innerHTML=`<p class="mute" style="margin:0 0 4px">Nur Gems, die du in <b>${esc(B.stages[st])}</b> wirklich haben kannst (nach Gem-Stufe). Support-Plätze wachsen mit Jeweller's Orbs: ${CAP[st]} pro Skill. <span class="nbi">Neu</span> = kommt in diesem Abschnitt dazu.</p>${B.spirit?`<p class="mute" style="margin:0 0 4px"><b>Spirit:</b> ${B.spirit[st][0]}${B.spirit[st][1]?' / '+B.spirit[st][1]:''} belegt. Spirit-Skills (Herald, Auren …) kommen erst rein, wenn genug Spirit da ist (Kampagne: 30 in Akt 1, +30 in Akt 3, +40 in Akt 5, dazu Gear).</p>`:''}<p class="mute" style="margin:0 0 4px"><b>${EN?'Quality':'Qualität'}:</b> ${EN?"Each Gemcutter's Prism adds 5%, up to 20%. Do your main skill first. It stays on the gem when you level it up, but is lost when the Hooded One reshapes the gem.":"Jedes Gemcutter's Prism gibt 5 %, maximal 20 %. Zuerst den Hauptskill. Beim Hochleveln bleibt sie drauf, beim Zurücktauschen beim Hooded One geht sie verloren."}</p>`
     +gone.map(g=>`<div class="sg gone"><span class="nb wg">Weg</span><div class="main"><img src="${esc(g.gems[0].i)}" alt=""><div><b>${esc(g.gems[0].n)}</b><small>Übergang</small></div></div><div class="sups"><span class="slots">Rausnehmen, ab jetzt ${esc(g.repl)} nutzen.</span></div></div>`).join('')+gs.map(card).join('')
     +(soon.length?`<div class="soon"><b>Kommt später</b>${soon.map(g=>`<span><img src="${esc(g.gems[0].i)}" alt="">${esc(g.gems[0].n)} <em>${esc(B.stages[g.from])}${g.spw?' · '+g.sp+' Spirit':''}</em></span>`).join('')}</div>`:'');
 }
