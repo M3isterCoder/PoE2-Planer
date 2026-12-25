@@ -27,6 +27,7 @@ img{display:block}
 .cur small{color:var(--mute);font-size:13px}
 .logo small{display:block;font:600 11px "Source Sans 3",sans-serif;color:var(--mute);letter-spacing:.02em}
 .pick{position:relative}
+.pat{margin-bottom:16px}.pat ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}.pat li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:baseline;font-size:15px;line-height:1.45}.pat li>span:first-child{font-size:12.5px;font-weight:700;color:var(--mute)}.pat li.Buff>span:first-child{color:#7fc46a}.pat li.Nerf>span:first-child{color:#e07a5f}.pat li.Neu>span:first-child{color:var(--ice)}.pat li b{color:var(--gold2)}
 .combo{margin-bottom:16px}.cmb{counter-reset:c;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .cmb li{counter-increment:c;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;font-size:15px}
 .cmb li::before{content:counter(c);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#140b04;font-weight:800}
@@ -178,6 +179,7 @@ main{overflow:auto}
   <div class="hero"><img id="o-img" alt=""><div><h1 id="o-name"></h1><div class="mute" id="o-cls"></div><p id="o-pitch"></p><div class="src" id="o-src"></div></div></div>
   <div class="how" id="o-how"></div>
   <div class="box combo" id="o-combo"></div>
+  <div class="box pat" id="o-patch"></div>
   <div class="box pow" id="o-pow"></div>
   <div class="grid2">
     <div class="box"><div class="lab">Werte</div><div class="stats" id="o-stats"></div><p class="mute" style="font-size:13.5px;margin:10px 0 0" id="o-snote"></p></div>
@@ -289,8 +291,8 @@ canvas{width:100%;height:100%;display:block}
 </section>
   </main>
 </div>
-<script src="data.js?v=1797815167"></script>
-<script src="i18n.js?v=1797815167"></script>
+<script src="data.js?v=1798210751"></script>
+<script src="i18n.js?v=1798210751"></script>
 <script>
 {
 const D=window.DATA;let T=null;
@@ -322,7 +324,7 @@ const on=s=>!staged()||s<=st;
 const STAND=(()=>{try{if(D.iso){const t=new Date(D.iso);return t.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})+', '+t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr'}}catch(e){}return D.date+(D.time?', '+D.time+' Uhr':'')})();
 document.getElementById('verlab').textContent='Version '+D.version+' · '+STAND;
 const MC=['#e6c77e','#c9ced4','#cd8a52'];const rkTag=b=>b.rank?`<span class="rk" style="background:${b.rank<=3?MC[b.rank-1]:'#3b444f'};color:${b.rank<=3?'#140b04':'#e9e4d8'}">#${b.rank}</span>`:'';
-const fmtK=v=>v==null?'–':(v>=1000?(v/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+'k':String(v));
+const fmtK=v=>v==null?'–':v>=1e6?(v/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+'M':(v>=1000?(v/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+'k':String(v));
 const menuHTML=kind=>D.builds.filter(b=>b.kind===kind).map(b=>menuHTML1(b)).join('');
 const menuHTML1=b=>(`<button class="mi" role="menuitem" data-b="${b.id}"><img src="${esc(b.portrait)}" alt=""><span><b>${rkTag(b)}${esc(b.name)}</b><small>${esc(b.tag)}</small><em>${esc(b.cls.split(' · ').slice(-1)[0])}${b.kind==='alt'?' · rausgeflogen in '+esc(b.droppedVer)+' · jetzt Platz '+b.lastRank:''}${b.power&&b.power.dps?' · '+fmtK(b.power.dps)+' DPS':''}${b.kind!=='alt'&&b.power?' · Lvl '+b.power.lvl+' · '+b.pop+' Spieler':''}${b.kind==='alt'&&b.history&&b.history[0]?' · Stand '+esc(b.history[0].ver):''}</em></span></button>`);
 favMenu();
@@ -365,6 +367,7 @@ function over(){
   g('o-img').src=B.portrait;g('o-name').textContent=B.name;g('o-cls').textContent=B.cls+' · '+B.ver;g('o-src').textContent=B.src;
   g('o-how').innerHTML=B.how.map(h=>`<div><b>${esc(h[0])}</b>${esc(h[1])}</div>`).join('');
   g('o-combo').style.display=B.combo?'':'none';if(B.combo)g('o-combo').innerHTML=`<div class="lab">Combo: in dieser Reihenfolge spielen</div><ol class="cmb">${B.combo.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`;
+  g('o-patch').style.display=B.patch?'':'none';if(B.patch)g('o-patch').innerHTML=`<div class="lab">Patch ${esc(B.patch.v)} (${esc(B.patch.d)}): Das ändert sich für dich</div>`+(B.patch.rows.length?`<ul>${B.patch.rows.map(r=>`<li class="${esc(r[0])}"><span>${esc(r[0])}</span><span><b>${esc(r[1])}</b> <span>${esc(r[2])}</span></span></li>`).join('')}</ul>`:`<p class="mute" style="margin:0">${esc(B.patch.no)}</p>`);
   const PB=D.builds.filter(b=>b.power&&b.kind==='preset'),mx=k=>Math.max(...PB.map(b=>b.power[k]||0));
   if(B.power){const P=B.power;const rows=[['Tempo (Clear-Speed)',P.lvl,mx('lvl'),'Level '+P.lvl,'Median-Level der Top 25 seit Release. Wer schneller cleart, levelt schneller.'],['Schaden',P.dps,mx('dps'),P.dps?fmtK(P.dps)+' DPS (Top: '+fmtK(P.top)+')':'noch kein Wert','Stärkster Skill laut poe.ninja (Median der besten Spieler).'],['Überleben',P.ehp,mx('ehp'),fmtK(P.ehp)+' EHP','Wie viel Schaden man aushält (Median der Top 25).'],['Beliebtheit',P.n,mx('n'),P.n+' Spieler','So viele der Top-Spieler auf poe.ninja spielen den Build.']];
     g('o-pow').style.display='';g('o-pow').innerHTML=`<div class="lab">Wie stark ist der Build? <span class="mute" style="font-family:inherit;font-weight:400">${B.kind==='alt'?'Werte von Update '+esc(B.droppedVer)+' · jetzt Platz '+B.lastRank+' (nicht mehr in den Top 10)':B.kind==='own'?'Zum Vergleich: wäre Platz '+B.cmp[0]+' von '+B.cmp[1]+' bei der Stärke':'Platz '+B.rank+' von '+DATA.builds.filter(x=>x.rank||x.lastRank).length+' bei der Stärke · Platz '+B.prank+' bei der Beliebtheit'}</span></div><div class="meters">${rows.map(r=>`<div class="mt"><span>${esc(r[0])}</span><div class="bar"><i style="width:${r[1]?Math.min(100,Math.max(6,Math.round(100*r[1]/r[2]))):0}%"></i></div><b>${esc(r[3])}</b><small>${esc(r[4])}</small></div>`).join('')}</div><p class="mute" style="margin:10px 0 0;font-size:12.5px">Die Stärke setzt sich zusammen aus 40 % Level, 40 % Schaden und 20 % Überleben.</p>`}
