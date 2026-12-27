@@ -101,6 +101,7 @@ function assign(G,it){ // Ringe, Charms, Haupt-/Zweithand und Waffen-Sets dürfe
   if(by.weapon2&&b.some(Boolean)&&s1[1]+s2[1]>n1[1]+n2[1]+20){sw=true;put(A,s1[0]);put(Z,s2[0])}else{put(A,n1[0]);if(b.some(Boolean))put(Z,n2[0])}
   return [out,sw]}
 const alloc=c=>{const s=new Set();[...Object.values(c.items),...c.jew].forEach(i=>i.mods.forEach(m=>{const x=/^Allocates (.+)$/.exec(m.t);if(x)s.add(x[1].replace(/ \(.*\)$/,''))}));return s};
+const ROM={I:1,II:2,III:3,IV:4,V:5},spl=n=>{const m=/^(.*) (I{1,3}|IV|V)$/.exec(n);return m?[m[1],ROM[m[2]]]:[n,1]},tier=(a,b)=>{const x=spl(a),y=spl(b);return x[0]===y[0]&&x[1]>=y[1]};
 const CAP=[2,3,3,4,4,4,5,5];
 const stFor=(B,l)=>{const u=B.phases.findIndex(p=>{const m=/(\d+)\D+(\d+)/.exec(p.lv);return m&&l<=+m[2]});return u<0?B.phases.length-1:u};
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+L(' und ',' and ')+a[a.length-1];
@@ -119,7 +120,7 @@ function analyse(B,st,c){
     else{const lk=(g.look||[]).map(l=>[l,has(l,it)]).filter(x=>x[1]!==null&&!(ci&&/maximum Life/.test(x[0]))),miss=lk.filter(x=>!x[1]).map(x=>x[0]);
       if(it.rar==='UNIQUE'){r.s=1;r.n.push([1,L(`Du trägst ein Unique, der Plan nimmt hier ein Rare (${g.base}).`,`You wear a unique, the plan uses a rare here (${g.base}).`)])}
       if(lk.length&&!miss.length)r.n.push([2,L('Alles drauf, worauf es ankommt.','Has everything that matters.')]);
-      else if(miss.length){const half=miss.length>lk.length/2;if(half)r.s=Math.min(r.s,minor?1:0);else r.s=Math.min(r.s,1);r.n.push([half&&!minor?0:1,L('Fehlt: ','Missing: ')+miss.map(nice).join(' · ')]);
+      else if(miss.length&&it.rar!=='UNIQUE'){const half=miss.length>lk.length/2;if(half)r.s=Math.min(r.s,minor?1:0);else r.s=Math.min(r.s,1);r.n.push([half&&!minor?0:1,L('Fehlt: ','Missing: ')+miss.map(nice).join(' · ')]);
         if(!minor)todo(half?isW(g.slot)?62:50:30,L(`${nm} verbessern`,`Upgrade: ${nm}`),L('Es fehlt: ','Missing: ')+miss.map(nice).join(', ')+'.',Object.assign({go:g.slot},tr))}
       if(!it.base.includes(g.base)&&isW(g.slot)){r.n.push([1,L(`Andere Waffe: Der Plan nimmt ${g.base}.`,`Different weapon: the plan uses ${g.base}.`)]);r.s=Math.min(r.s,1)}}
     // Qualität
@@ -128,12 +129,13 @@ function analyse(B,st,c){
       else{r.s=Math.min(r.s,1);r.n.push([1,L(`Qualität erst ${it.q} %. Mit ${g.q.cur} auf 20 % bringen.`,`Quality is only ${it.q}%. Bring it to 20% with ${g.q.cur}.`)]);R.qual=(R.qual||[]).concat([[nm,g.q.cur]])}}
     // Runen
     const pr=(g.runes||[]).map(x=>x[0]).filter(Boolean),ri=n=>RL[n]||{};
-    if(pr.length||it.runes.length||it.socks){const rs=it.runes.filter(x=>x!=='None'),free=it.socks-rs.length;const uq=it.rar==='UNIQUE',fr=it.mods.filter(m=>m.frac&&ELE.test(m.t)&&/Damage/.test(m.t));
+    if(pr.length||it.runes.length||it.socks){const rs=it.runes.filter(x=>x!=='None'),free=it.socks-rs.length;const uq=it.rar==='UNIQUE',frA=it.mods.filter(m=>m.frac&&!m.rune&&/^Adds .*(Fire|Cold|Lightning) Damage/i.test(m.t)),free0=it.mods.some(m=>!m.frac&&!m.rune&&/^Adds .*(Fire|Cold|Lightning|Chaos) Damage/i.test(m.t)),fr=free0?[]:frA; // fractured bleibt, der Rest wird umgewandelt
       const can=n=>!(it.cor&&ri(n).c)&&!(uq&&ri(n).u)&&!(n==='Betrayal of Aldur'&&fr.length);const good=pr.filter(can);
       if(free>0){r.s=Math.min(r.s,1);r.n.push([1,L(`${free===1?'Ein Rune-Platz ist':free+' Rune-Plätze sind'} leer.`,`${free} rune socket${free>1?'s are':' is'} empty.`)]);todo(66,L(`Leerer Rune-Platz: ${nm}`,`Empty rune socket: ${nm}`),good.length?L(`Der Plan nimmt ${list(good)}.`,`The plan uses ${list(good)}.`):L('Nimm eine, die dir gerade fehlt, zum Beispiel für Resis.','Take one you need right now, for example for resistances.'),{go:g.slot})}
       else if(!swap&&!it.socks&&pr.length&&!it.cor&&(isW(g.slot)||isArm(g.slot))){r.s=Math.min(r.s,1);r.n.push([1,L("Kein Rune-Platz. Den macht dir ein Artificer's Orb.","No rune socket. An Artificer's Orb adds one.")]);todo(48,L(`Kein Rune-Platz: ${nm}`,`No rune socket: ${nm}`),L("Mit einem Artificer's Orb, dann die Rune rein"+(good.length?` (${list(good)}).`:'.'),"Use an Artificer's Orb, then add the rune"+(good.length?` (${list(good)}).`:'.')),{go:g.slot})}
       if(rs.length){const same=rs.filter(x=>pr.includes(x));if(same.length||!pr.length)r.n.push([same.length?2:3,L('Rune: ','Rune: ')+list(rs)+'.']);
         else{const no=pr.filter(n=>!can(n));r.n.push([3,L(`Rune: ${list(rs)}. Im Plan: ${list(pr)}.`,`Rune: ${list(rs)}. In the plan: ${list(pr)}.`)+(no.length?' '+(no.includes('Betrayal of Aldur')&&fr.length?L('Betrayal of Aldur passt auf dein Teil aber nicht: Der Elementar-Schaden ist fractured, den kann die Rune nicht umwandeln.','But Betrayal of Aldur does not fit your item: its elemental damage is fractured, the rune can’t convert it.'):L(`${list(no)} geht bei deinem Teil nicht, weil es ${it.cor?'corrupted':'ein Unique'} ist.`,`${list(no)} does not work on your item because it is ${it.cor?'corrupted':'a unique'}.`)):'')])}}
+      if(rs.includes('Betrayal of Aldur')&&frA.length&&free0)r.n.push([3,L('Der fractured Mod bleibt, wie er ist. Den restlichen Elementar-Schaden macht Betrayal of Aldur zu Chaos.','The fractured mod stays as it is. Betrayal of Aldur turns the rest of the elemental damage into chaos.')]);
       if(rs.includes('Betrayal of Aldur')&&fr.length){r.s=0;r.n.push([0,L('Betrayal of Aldur wandelt fractured Mods nicht um.','Betrayal of Aldur does not convert fractured mods.')]);todo(72,L(`Falsche Rune in ${nm}`,`Wrong rune in: ${nm}`),L('Dein Elementar-Schaden ist fractured. Den kann Betrayal of Aldur nicht zu Chaos machen.','Your elemental damage is fractured. Betrayal of Aldur can’t turn it into chaos.'),{go:g.slot})}}
   }
   if(R.qual)todo(44,L('Qualität auf 20 % bringen','Bring quality to 20%'),R.qual.map(x=>x[0]+' ('+x[1]+')').join(', ')+'.',{go:'body'});
@@ -148,14 +150,14 @@ function analyse(B,st,c){
     c.skills.forEach((s,i)=>{const h=s.g.find(x=>x.n===m.n);if(!h)return;const v=s.g.filter(x=>sup.includes(x.n)).length+(used.has(i)?-5:0);if(v>bs||!b){bs=v;b=[s,h,i]}});
     const main=/^(Hauptskill|Main skill)/.test(g.role)||gi===0,r={g,m,s:2,n:[],role:g.role};R.skills.push(r);
     if(!b){r.s=main?0:1;const vi=/^(?:Von|From) ([^·]+)/.exec(g.role),vn=vi&&vi[1].trim(),wn=vn&&Object.values(c.items).some(x=>x.name===vn);if(wn){r.s=3;r.h=1}r.n.push([r.s,wn?L(`Kommt von deinem ${vn}. PoB hat keine Supports dafür mitgeschickt. Im Plan: ${list(sup)}.`,`Comes from your ${vn}. PoB sent no supports for it. In the plan: ${list(sup)}.`):vi?L(`Kommt von ${vn}, das hast du noch nicht.`,`Comes from ${vn}, you don’t have it yet.`):L('Hast du nicht drin.','You don’t have it.')]);if(!vi)todo(main?80:40,L(`${m.n} fehlt`,`${m.n} is missing`),(sup.length?L('Mit diesen Supports: ','With these supports: ')+list(sup)+'.':L('Reinstecken, fertig.','Just socket it.')),{sk:1});return}
-    used.add(b[2]);r.h=b[1];const my=b[0].g.filter(x=>x.sup).map(x=>x.n),ms=sup.filter(x=>!my.includes(x)),ex=my.filter(x=>!sup.includes(x));
+    used.add(b[2]);r.h=b[1];const all=b[0].g.filter(x=>x!==b[1]).map(x=>x.n),my=b[0].g.filter(x=>x.sup).map(x=>x.n),ms=sup.filter(x=>!all.some(y=>tier(y,x))),ex=my.filter(x=>!sup.some(y=>tier(x,y)));
     if(!ms.length)r.n.push([2,sup.length?L('Alle Supports passen.','All supports match.'):L('Passt.','Fine.')]);
     else{r.s=ms.length>=Math.max(2,sup.length*.6)?(main?0:1):1;r.n.push([r.s,L('Fehlt: ','Missing: ')+ms.join(' · ')+(ex.length?L('. Dafür raus: ','. Remove for that: ')+ex.slice(0,ms.length).join(' · '):'')]);
       todo(main?60:26-gi/10,L(`Supports bei ${m.n} tauschen`,`Change supports on ${m.n}`),L('Rein: ','Add: ')+ms.join(', ')+(ex.length?L('. Raus: ','. Remove: ')+ex.slice(0,ms.length).join(', '):'')+'.',{sk:1})}
     if(st===7&&m.lvl&&b[1].l&&b[1].l<m.lvl-1&&!/^(Tree|Item):/.test(b[0].src)){r.s=Math.min(r.s,1);r.n.push([1,L(`Gem-Level ${b[1].l}, im Plan ${m.lvl}.`,`Gem level ${b[1].l}, plan has ${m.lvl}.`)]);if(main)todo(46,L(`${m.n} höher leveln`,`Level up ${m.n}`),L(`Von ${b[1].l} auf ${m.lvl}.`,`From ${b[1].l} to ${m.lvl}.`),{sk:1})}
     if(end&&b[1].q<20&&!b[1].cor&&!/^(Tree|Item):/.test(b[0].src)){r.n.push([main?1:3,L(`Qualität ${b[1].q} %. Mit Gemcutter's Prism auf 20 %.`,`Quality ${b[1].q}%. Use Gemcutter's Prism up to 20%.`)]);if(main){r.s=Math.min(r.s,1);todo(42,L(`${m.n} auf 20 % Qualität`,`${m.n} to 20% quality`),L("Mit Gemcutter's Prism, jedes gibt 5 %.","With Gemcutter's Prism, each adds 5%."),{sk:1})}}
   });
-  const pn=new Set(ps.map(g=>g.gems[0].n));R.xs=[...new Set(c.skills.filter((s,i)=>!used.has(i)).map(s=>s.g.find(x=>!x.sup)).filter(Boolean).map(x=>x.n))].filter(n=>!pn.has(n));
+  const pn=new Set(ps.map(g=>g.gems[0].n));R.xs=[...new Set(c.skills.filter((s,i)=>!used.has(i)).map(s=>s.g.find(x=>!x.sup)).filter(Boolean).map(x=>x.n))].filter(n=>!pn.has(n)&&!/^(Bow Shot|Dagger Stab|Sword Slash|Quarterstaff Strike|Crossbow Shot|Maul|Shred|Parry|Raise Shield|Punch|Spear Stab|Mace Strike|Axe Slash)$/.test(n));
   // Skilltree
   const BT=B.treeSt?(B.treeSt.find(t=>st<=t.to)||B.treeSt[B.treeSt.length-1]):B.tree,al=Object.entries(BT.alloc).filter(([k,s])=>s<=st&&!(BT.hs||[]).includes(+k)).map(x=>+x[0]);
   const wt=al.filter(i=>N[i][2]!==5),ok=wt.filter(i=>have.has(IDS[i])).length;
